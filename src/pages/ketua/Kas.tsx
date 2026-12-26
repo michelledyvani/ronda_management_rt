@@ -14,18 +14,18 @@ const FOUR_EYES = 1000000;
 const KIND_TONE: any = { RUTIN: "emerald", DARURAT: "bahaya", KHUSUS: "waspada" };
 
 export default function KetuaKas() {
-  const [tab, setTab] = useState<"kantong" | "buku" | "tren">("kantong");
+  const [tab, setTab] = useState<"kantong" | "buku" | "analisis">("kantong");
   return (
     <div className="space-y-5">
       <h1 className="text-2xl font-bold text-charcoal">Buku Kas Umum</h1>
       <div className="flex gap-1 rounded-xl bg-white p-1">
-        {([["kantong", "Kantong Kas"], ["buku", "Buku Transaksi"], ["tren", "Tren"]] as const).map(([k, l]) => (
+        {([["kantong", "Kantong Kas"], ["buku", "Buku Transaksi"], ["analisis", "Analisis"]] as const).map(([k, l]) => (
           <button key={k} onClick={() => setTab(k)} className={cn("flex-1 rounded-lg py-2 text-sm font-semibold", tab === k ? "bg-emerald text-white shadow-sm" : "text-warmgray")}>{l}</button>
         ))}
       </div>
       {tab === "kantong" && <Kantong />}
       {tab === "buku" && <Buku />}
-      {tab === "tren" && <Tren />}
+      {tab === "analisis" && <Analisis />}
       <ActivityStrip refreshKey={tab} />
     </div>
   );
