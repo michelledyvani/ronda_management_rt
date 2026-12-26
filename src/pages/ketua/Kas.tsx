@@ -272,8 +272,8 @@ function EntryModal({ accounts, onClose, onDone }: { accounts: any[]; onClose: (
 }
 
 function Analisis() {
-  const DASHBOARD_URL = "https://roemahcraftdashboard.streamlit.app/?embed=true";
-  const FULL_URL = "https://roemahcraftdashboard.streamlit.app/";
+  const DASHBOARD_URL = "https://rondamanagementrt-cupb5685l52znzhmd9ygvj.streamlit.app/?embed=true";
+  const FULL_URL = "https://rondamanagementrt-cupb5685l52znzhmd9ygvj.streamlit.app//";
 
   return (
     <Card>
