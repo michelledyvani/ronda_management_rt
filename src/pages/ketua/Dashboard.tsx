@@ -48,52 +48,7 @@ export default function KetuaDashboard() {
           ))}
         </div>
       )}
-
-      {/* Pie status bayar + Bar pemasukan */}
-      <div className="grid gap-6 lg:grid-cols-2">
-        <Card>
-          <SectionTitle title="Status Pembayaran Iuran" sub={`Periode ${pie.data?.period ?? "-"}`} />
-          {pie.loading ? <Spinner /> : (
-            <div className="flex items-center gap-4">
-              <div className="h-44 w-44 shrink-0">
-                <ResponsiveContainer width="100%" height="100%">
-                  <PieChart>
-                    <Pie data={pie.data.data} dataKey="value" nameKey="name" innerRadius={42} outerRadius={70} paddingAngle={2}>
-                      {pie.data.data.map((d: any, i: number) => <Cell key={i} fill={d.color} />)}
-                    </Pie>
-                    <Tooltip contentStyle={{ borderRadius: 12, border: "1px solid #e6e2dc", fontSize: 12 }} />
-                  </PieChart>
-                </ResponsiveContainer>
-              </div>
-              <div className="flex-1 space-y-2">
-                {pie.data.data.map((d: any) => (
-                  <div key={d.name} className="flex items-center gap-2 text-sm">
-                    <span className="h-3 w-3 rounded-sm" style={{ background: d.color }} />
-                    <span className="flex-1 text-warmgray">{d.name}</span>
-                    <span className="num font-semibold text-charcoal">{d.value} KK</span>
-                  </div>
-                ))}
-              </div>
-            </div>
-          )}
-        </Card>
-
-        <Card>
-          <SectionTitle title="Tren Pemasukan Iuran" sub="6 bulan terakhir (Rp)" />
-          <div className="h-44">
-            <ResponsiveContainer width="100%" height="100%">
-              <ComposedChart data={trend.data?.trend ?? []} margin={{ left: 2, right: 8, top: 8 }}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#e6e2dc" />
-                <XAxis dataKey="period" tick={{ fontSize: 10, fill: "#5d6560" }} tickFormatter={(v) => v.slice(5)} />
-                <YAxis tick={{ fontSize: 9, fill: "#5d6560" }} tickFormatter={(v) => `${(v / 1e6).toFixed(0)}jt`} />
-                <Tooltip formatter={(v: any) => money(v)} contentStyle={{ borderRadius: 12, border: "1px solid #e6e2dc", fontSize: 12 }} />
-                <Bar dataKey="masuk" name="Pemasukan" fill="#175b49" radius={[4, 4, 0, 0]} />
-              </ComposedChart>
-            </ResponsiveContainer>
-          </div>
-        </Card>
-      </div>
-
+      
       {/* 6 KPI RAG */}
       <div>
         <SectionTitle title="6 Indikator Utama KPI RAG" />
