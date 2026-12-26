@@ -98,32 +98,6 @@ server/            # Backend
 src/               # Frontend (pages/, components/, store/, api/)
 ```
 
----
-
-## ☁️ Deploy ke Hosting Gratis
-
-### Opsi A — Satu Service di Render (paling cepat)
-1. Push repo ini ke GitHub.
-2. Render → **New → Blueprint** → pilih repo (membaca `render.yaml`), atau **New → Web Service** manual:
-   - Build: `npm install && npm run build && npm run seed`
-   - Start: `npm start`
-3. Set Environment Variables (lihat `.env.example`). Hasilkan `NIK_ENCRYPTION_KEY`:
-   ```bash
-   node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
-   ```
-4. Deploy. Satu URL menyajikan frontend + API.
-
-> ⚠️ **Catatan SQLite di free tier**: disk Render free bersifat ephemeral — data ter-reset saat redeploy/restart (set `DATABASE_FILE=/tmp/rt.db`). Cocok untuk demo/capstone. Untuk data permanen, gunakan PostgreSQL (opsi B) atau Render Persistent Disk (berbayar).
-
-### Opsi B — Frontend (Vercel) + Backend (Render) + PostgreSQL (Neon/Supabase)
-Sesuai blueprint Bab 11. Langkahnya:
-- Pecah backend sebagai service tersendiri; set `CORS` ke domain Vercel.
-- Ganti layer `server/db.ts` ke PostgreSQL (mis. `pg` + Neon) — skema di `db.ts` sudah 3NF dan mudah dipetakan.
-- Frontend: deploy folder ini ke Vercel, set proxy/`VITE_API_URL` ke domain backend.
-- Email OTP: isi `RESEND_API_KEY` agar OTP dikirim via email (bukan ditampilkan di layar).
-
----
-
 ## 🔐 Catatan Keamanan (produksi)
 - **Ganti semua secret** di `.env` dengan nilai acak panjang. Jangan commit `.env`.
 - `NIK_ENCRYPTION_KEY` wajib 32 byte (64 hex). Kehilangan kunci = NIK/KK tidak bisa didekripsi.
