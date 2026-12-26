@@ -1,0 +1,26 @@
+# Deploy satu service (API + frontend) ke Render Free Web Service.
+# Di dashboard Render: New + Blueprint -> hubungkan repo ini.
+services:
+  - type: web
+    name: rt-digital
+    runtime: node
+    plan: free
+    buildCommand: npm install && npm run build && npm run seed
+    startCommand: npm start
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: JWT_SECRET
+        generateValue: true
+      - key: REFRESH_SECRET
+        generateValue: true
+      - key: BLIND_INDEX_HMAC_KEY
+        generateValue: true
+      - key: QR_SIGNING_SECRET
+        generateValue: true
+      # NIK_ENCRYPTION_KEY wajib 64 hex char — isi manual di dashboard:
+      # node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
+      - key: NIK_ENCRYPTION_KEY
+        sync: false
+      - key: DATABASE_FILE
+        value: /tmp/rt.db

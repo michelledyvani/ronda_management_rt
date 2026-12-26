@@ -1,0 +1,84 @@
+@import "tailwindcss";
+
+/* ===== Civic Clarity — Light Mode only ===== */
+@theme {
+  --color-emerald: #175b49;
+  --color-emerald-hover: #114638;
+  --color-emerald-soft: #ebf4f0;
+  --color-terracotta: #b84a39;
+  --color-terracotta-hover: #9a3b2d;
+  --color-terracotta-soft: #fceeea;
+  --color-cream: #faf8f5;
+  --color-charcoal: #1c211e;
+  --color-warmgray: #515751;
+  --color-hairline: #e6e2dc;
+
+  --color-aman: #1b7a5a;
+  --color-aman-soft: #e7f5ef;
+  --color-waspada: #c47d18;
+  --color-waspada-soft: #fdf4e3;
+  --color-bahaya: #b84a39;
+  --color-bahaya-soft: #fceeea;
+
+  --font-sans: "Poppins", ui-sans-serif, system-ui, sans-serif;
+  --font-num: "Montserrat", ui-sans-serif, system-ui, sans-serif;
+
+  --radius-xl2: 1.25rem;
+}
+
+* { -webkit-tap-highlight-color: transparent; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  background-color: var(--color-cream);
+  color: var(--color-charcoal);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Mode Teks Besar (ramah lansia) */
+html.text-besar {
+  font-size: 18.5px;
+}
+
+/* Angka presisi: Montserrat + tabular-nums */
+.num {
+  font-family: var(--font-num);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.01em;
+}
+
+/* Scrollbar halus */
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-thumb { background: #d9d4cc; border-radius: 9999px; }
+::-webkit-scrollbar-track { background: transparent; }
+
+@media (prefers-reduced-motion: reduce) {
+  * { animation: none !important; transition: none !important; }
+}
+
+/* Animasi ringan */
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.fade-up { animation: fadeUp 0.5s ease both; }
+
+@keyframes scaleIn {
+  from { opacity: 0; transform: scale(0.96); }
+  to { opacity: 1; transform: scale(1); }
+}
+.scale-in { animation: scaleIn 0.18s ease both; }
+
+/* Skeleton shimmer */
+@keyframes shimmer { 100% { background-position: -200% 0; } }
+.skeleton {
+  background: linear-gradient(90deg, #efeae3 25%, #f6f3ee 37%, #efeae3 63%);
+  background-size: 200% 100%;
+  animation: shimmer 1.3s infinite;
+  border-radius: 0.75rem;
+}
+
+.press { transition: transform 0.08s ease; }
+.press:active { transform: scale(0.97); }
