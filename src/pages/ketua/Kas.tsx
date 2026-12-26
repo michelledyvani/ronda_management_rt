@@ -271,26 +271,34 @@ function EntryModal({ accounts, onClose, onDone }: { accounts: any[]; onClose: (
   );
 }
 
-function Tren() {
-  const { data, loading } = useApi<any>("/dues/cash/trend?months=6");
-  if (loading) return <Spinner />;
-  const trend = data.trend as any[];
+function Analisis() {
+  const DASHBOARD_URL = "https://roemahcraftdashboard.streamlit.app/?embed=true";
+  const FULL_URL = "https://roemahcraftdashboard.streamlit.app/";
+
   return (
     <Card>
-      <SectionTitle title="Tren Kas 6 Bulan" sub="Pemasukan vs pengeluaran (Rp)" />
-      <div className="h-64">
-        <ResponsiveContainer width="100%" height="100%">
-          <ComposedChart data={trend} margin={{ left: 2, right: 8, top: 8 }}>
-            <CartesianGrid strokeDasharray="3 3" stroke="#e6e2dc" />
-            <XAxis dataKey="period" tick={{ fontSize: 10, fill: "#5d6560" }} tickFormatter={(v) => v.slice(5)} />
-            <YAxis tick={{ fontSize: 9, fill: "#5d6560" }} tickFormatter={(v) => `${(v / 1e6).toFixed(0)}jt`} />
-            <Tooltip formatter={(v: any) => money(v)} contentStyle={{ borderRadius: 12, border: "1px solid #e6e2dc", fontSize: 12 }} />
-            <Legend wrapperStyle={{ fontSize: 11 }} />
-            <Bar dataKey="masuk" name="Pemasukan" fill="#1b7a5a" radius={[4, 4, 0, 0]} />
-            <Bar dataKey="keluar" name="Pengeluaran" fill="#b84a39" radius={[4, 4, 0, 0]} />
-            <Line type="monotone" dataKey="selisih" name="Selisih" stroke="#175b49" strokeWidth={2.5} dot={{ r: 3 }} />
-          </ComposedChart>
-        </ResponsiveContainer>
+      <div className="flex items-start justify-between gap-2 mb-2">
+        <SectionTitle
+          title="Dashboard Analitik RT"
+          sub="Ringkasan kas, iuran, keluhan, dan kegiatan warga"
+        />
+        <a
+          href={FULL_URL}
+          target="_blank"
+          rel="noreferrer"
+          className="text-xs font-medium text-[#1b7a5a] hover:underline whitespace-nowrap"
+        >
+          Buka Fullscreen ↗
+        </a>
+      </div>
+      <div className="w-full h-[920px] rounded-xl overflow-hidden border border-[#e6e2dc] bg-white">
+        <iframe
+          title="Dashboard Analitik RT"
+          src={DASHBOARD_URL}
+          className="w-full h-full border-0"
+          loading="lazy"
+          allow="fullscreen"
+        />
       </div>
     </Card>
   );
