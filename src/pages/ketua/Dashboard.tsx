@@ -1,21 +1,21 @@
-import { useState } from "react";
 import { Link } from "react-router-dom";
 import {
-  ComposedChart, Bar, Line, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid, Legend,
+  ComposedChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid,
   PieChart, Pie, Cell,
 } from "recharts";
-import { AlertTriangle, Sliders, ChevronRight, ArrowRight } from "lucide-react";
-import { useApi, fmtDate } from "../../lib/useApi";
-import { api } from "../../api/client";
-import { Card, SectionTitle, Spinner, Badge, Button, Field, Select, money, ragTone, ragLabel, ragColor, cn } from "../../components/ui";
+import { ArrowRight } from "lucide-react";
+import { useApi } from "../../lib/useApi";
+import { Card, SectionTitle, Spinner, Badge, money, ragTone, ragLabel, ragColor } from "../../components/ui";
 import { ActivityStrip } from "../../components/ActivityStrip";
+
+const PREDIKSI_EMBED_URL = "https://rondamanagementrt-sswmnwokhwzty7hjh8g6zd.streamlit.app/?embed=true";
+const PREDIKSI_FULL_URL = "https://rondamanagementrt-sswmnwokhwzty7hjh8g6zd.streamlit.app/";
 
 export default function KetuaDashboard() {
   const kpi = useApi<any>("/sie/kpis");
   const action = useApi<any>("/sie/action-center");
   const pie = useApi<any>("/sie/payment-pie");
   const trend = useApi<any>("/dues/cash/trend?months=6");
-  const [drill, setDrill] = useState<"finance" | "participation" | "sla">("finance");
 
   if (kpi.loading || action.loading) return <Spinner label="Menyiapkan dashboard..." />;
   const a = action.data;
@@ -111,135 +111,40 @@ export default function KetuaDashboard() {
         </div>
       </div>
 
-      <WhatIf cash={kpi.data.cash} />
-
-      {/* Penelusuran */}
-      <div>
-        <SectionTitle title="Penelusuran Mendalam" />
-        <div className="mb-4 flex gap-1 rounded-xl bg-white p-1">
-          {([["finance", "Finansial"], ["participation", "Partisipasi"], ["sla", "Efisiensi Layanan"]] as const).map(([k, l]) => (
-            <button key={k} onClick={() => setDrill(k)} className={cn("flex-1 rounded-lg py-2 text-sm font-semibold", drill === k ? "bg-emerald text-white shadow-sm" : "text-warmgray")}>{l}</button>
-          ))}
-        </div>
-        {drill === "finance" && <DrillFinance />}
-        {drill === "participation" && <DrillParticipation />}
-        {drill === "sla" && <DrillSla />}
-      </div>
+      {/* Prediksi Kas RT (Streamlit iframe) */}
+      <Prediksi />
 
       <ActivityStrip />
     </div>
   );
 }
 
-function WhatIf({ cash }: { cash: any }) {
-  const [source, setSource] = useState("RUTIN");
-  const [budget, setBudget] = useState(5000000);
-  const [rate, setRate] = useState(0.85);
-  const [result, setResult] = useState<any>(null);
-  const [busy, setBusy] = useState(false);
-  async function run() {
-    setBusy(true);
-    try { setResult(await api("/sie/whatif", { method: "POST", body: { source, budget, collectionRate: rate } })); }
-    finally { setBusy(false); }
-  }
+function Prediksi() {
   return (
     <Card>
-      <SectionTitle title="Simulasi Keuangan" sub="Cek dulu: kalau RT belanja sekian, kas masih aman atau tidak?" />
-      <div className="grid gap-3 sm:grid-cols-3">
-        <Field label="Uang diambil dari"><Select value={source} onChange={(e) => setSource(e.target.value)}><option value="RUTIN">Kas Rutin</option><option value="DARURAT">Dana Darurat</option></Select></Field>
-        <Field label="Rencana belanja"><Select value={String(budget)} onChange={(e) => setBudget(Number(e.target.value))}>{[2000000, 5000000, 8500000, 12000000, 16000000].map((b) => <option key={b} value={b}>{money(b)}</option>)}</Select></Field>
-        <Field label={`Perkiraan warga bayar iuran: ${Math.round(rate * 100)}%`}>
-          <input type="range" min={60} max={100} value={rate * 100} onChange={(e) => setRate(Number(e.target.value) / 100)} className="mt-2 w-full accent-emerald" />
-        </Field>
+      <div className="mb-2 flex items-start justify-between gap-2">
+        <SectionTitle
+          title="Prediksi Kas RT"
+          sub="Perkiraan saldo kas ke depan berdasarkan perubahan iuran, pembayaran warga, dan rencana biaya"
+        />
+        <a
+          href={PREDIKSI_FULL_URL}
+          target="_blank"
+          rel="noreferrer"
+          className="whitespace-nowrap text-xs font-medium text-emerald hover:underline"
+        >
+          Buka Fullscreen ↗
+        </a>
       </div>
-      <Button className="mt-3" loading={busy} onClick={run}><Sliders size={16} /> Cek Dampak ke Kas</Button>
-      {result && (
-        <div className="scale-in mt-4 grid gap-3 sm:grid-cols-3">
-          <div className="rounded-xl border border-hairline p-3"><div className="text-xs text-warmgray">Sisa saldo kas</div><div className="num text-lg font-bold text-charcoal">{money(result.endBalance)}</div></div>
-          <div className="rounded-xl border border-hairline p-3"><div className="text-xs text-warmgray">Kas cukup untuk</div><Badge tone={ragTone(result.ragAfter)}>± {result.liquidityAfter} bulan</Badge></div>
-          <div className={cn("rounded-xl p-3 text-xs sm:col-span-1", result.ragAfter === "RED" ? "bg-bahaya-soft text-bahaya" : "bg-aman-soft text-aman")}>{result.recommendation}</div>
-        </div>
-      )}
-    </Card>
-  );
-}
-
-function DrillFinance() {
-  const { data, loading } = useApi<any>("/sie/drilldown/finance");
-  if (loading) return <Spinner />;
-  return (
-    <div className="grid gap-4 lg:grid-cols-2">
-      <Card>
-        <SectionTitle title="4 Pos Pengeluaran" />
-        <div className="space-y-2">
-          {data.pos.map((p: any) => (
-            <div key={p.pos} className="flex items-center justify-between rounded-xl border border-hairline p-3 text-sm"><span className="text-charcoal">{p.pos}</span><span className="num font-semibold text-terracotta">{money(p.spent)}</span></div>
-          ))}
-        </div>
-      </Card>
-      <Card>
-        <SectionTitle title="Penunggak per Gang" sub="Tanpa menampilkan NIK" />
-        <div className="space-y-2">
-          {data.arrearsByGang.map((g: any) => (
-            <div key={g.gang} className="flex items-center justify-between rounded-xl border border-hairline p-3 text-sm"><span className="text-charcoal">{g.gang}</span><span className="num font-semibold text-charcoal">{g.kk} KK menunggak</span></div>
-          ))}
-          {data.arrearsByGang.length === 0 && <p className="text-sm text-warmgray">Tidak ada penunggak 🎉</p>}
-        </div>
-      </Card>
-    </div>
-  );
-}
-
-function DrillParticipation() {
-  const { data, loading } = useApi<any>("/sie/drilldown/participation");
-  if (loading) return <Spinner />;
-  return (
-    <Card>
-      <div className="space-y-2">
-        {data.events.map((e: any) => (
-          <div key={e.id} className="flex flex-wrap items-center gap-3 rounded-xl border border-hairline p-3">
-            <div className="flex-1"><div className="text-sm font-semibold text-charcoal">{e.title}</div><div className="text-xs text-warmgray">{fmtDate(e.date)} · {e.category}</div></div>
-            <span className="num text-xs text-warmgray">RSVP {e.rsvpHadir} → Hadir {e.checkins}</span>
-            <Badge tone={e.minutes === "FINAL" ? "aman" : "waspada"}>Notulen {e.minutes}</Badge>
-          </div>
-        ))}
+      <div className="h-[880px] w-full overflow-hidden rounded-xl border border-hairline bg-white">
+        <iframe
+          title="Prediksi Kas RT"
+          src={PREDIKSI_EMBED_URL}
+          className="h-full w-full border-0"
+          loading="lazy"
+          allow="fullscreen"
+        />
       </div>
     </Card>
-  );
-}
-
-function DrillSla() {
-  const { data, loading } = useApi<any>("/sie/drilldown/sla");
-  if (loading) return <Spinner />;
-  return (
-    <div className="grid gap-4 lg:grid-cols-2">
-      <Card>
-        <SectionTitle title="Ketepatan SLA per Kategori" />
-        <div className="space-y-2">
-          {data.byCategory.map((c: any) => {
-            const pct = c.done ? Math.round((c.ontime / c.done) * 100) : 0;
-            return (
-              <div key={c.category} className="rounded-xl border border-hairline p-3">
-                <div className="flex justify-between text-sm"><span className="text-charcoal">{c.category}</span><span className="num font-semibold">{pct}%</span></div>
-                <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-hairline"><div className="h-full rounded-full bg-emerald" style={{ width: `${pct}%` }} /></div>
-              </div>
-            );
-          })}
-        </div>
-      </Card>
-      <Card>
-        <SectionTitle title="Tiket Kritis" sub="Prioritas antrian SLA" />
-        <div className="space-y-2">
-          {data.critical.map((t: any) => (
-            <div key={t.ticket_code} className="flex items-center gap-2 rounded-xl border border-hairline p-3">
-              <AlertTriangle size={16} className="text-terracotta" />
-              <div className="flex-1"><div className="num text-xs text-warmgray">{t.ticket_code}</div><div className="text-sm font-medium text-charcoal">{t.title}</div></div>
-              <Badge tone={t.urgency === "DARURAT" ? "bahaya" : "waspada"}>{t.urgency}</Badge>
-            </div>
-          ))}
-          {data.critical.length === 0 && <p className="text-sm text-warmgray">Tidak ada tiket kritis.</p>}
-        </div>
-      </Card>
-    </div>
   );
 }
