@@ -4,6 +4,7 @@ import { createRequire } from "node:module";
 import initSqlJs from "sql.js";
 import type { Database as RawDB } from "sql.js";
 import { ENV } from "./env.ts";
+import { hashInviteCode } from "./crypto.ts";
 
 /**
  * Lapisan database berbasis sql.js (SQLite WebAssembly, murni JS).
@@ -102,7 +103,16 @@ class Adapter {
   flush() {
     const data = Buffer.from(this.raw.export());
     fs.mkdirSync(path.dirname(dbPath), { recursive: true });
-    fs.writeFileSync(dbPath, data);
+    // Atomic write: tulis ke berkas sementara lalu rename agar tidak korup jika proses berhenti mendadak.
+    const tmpPath = `${dbPath}.tmp.${process.pid}`;
+    fs.writeFileSync(tmpPath, data);
+    try {
+      fs.renameSync(tmpPath, dbPath);
+    } catch {
+      // Fallback di Windows bila file sedang dibaca singkat oleh antivirus/proses lain
+      fs.writeFileSync(dbPath, data);
+      try { fs.unlinkSync(tmpPath); } catch { /* ignore */ }
+    }
   }
 
   close() {
@@ -462,6 +472,172 @@ export function initSchema() {
     created_at INTEGER NOT NULL
   );
   `);
+
+  runAdditiveMigrations();
+}
+
+function addColumnIfMissing(table: string, column: string, definition: string) {
+  const cols = db.prepare(`PRAGMA table_info(${table})`).all() as Array<{ name: string }>;
+  if (!cols.some((c) => c.name === column)) {
+    db.exec(`ALTER TABLE ${table} ADD COLUMN ${column} ${definition}`);
+  }
+}
+
+/**
+ * Migration additive (idempotent) untuk alur pendaftaran berbasis kode undangan,
+ * pencocokan data KK, dan batas percobaan OTP. Tidak mengubah/menghapus kolom lama.
+ */
+export function runAdditiveMigrations() {
+  addColumnIfMissing("rt_tokens", "code_hash", "TEXT");
+  db.exec("CREATE INDEX IF NOT EXISTS idx_rt_tokens_codehash ON rt_tokens(code_hash)");
+
+  // Backfill code_hash untuk token legacy yang sudah ada di database (tetap kompatibel).
+  const legacyTokens = db.prepare("SELECT id, code FROM rt_tokens WHERE code_hash IS NULL AND code IS NOT NULL").all() as Array<{ id: number; code: string }>;
+  for (const t of legacyTokens) {
+    db.prepare("UPDATE rt_tokens SET code_hash = ? WHERE id = ?").run(hashInviteCode(t.code), t.id);
+  }
+
+  addColumnIfMissing("residents", "birth_date", "TEXT");
+  addColumnIfMissing("residents", "family_member_input", "TEXT");
+  addColumnIfMissing("residents", "match_status", "TEXT");
+  addColumnIfMissing("residents", "matched_family_id", "INTEGER");
+
+  addColumnIfMissing("otp_codes", "attempts", "INTEGER DEFAULT 0");
+  addColumnIfMissing("otp_codes", "target_phone", "TEXT");
+
+  // Tabel additive untuk pengajuan ganti nomor HP (wajib verifikasi tatap muka Ketua RT).
+  db.exec(`
+    CREATE TABLE IF NOT EXISTS phone_change_requests (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      resident_id INTEGER REFERENCES residents(id),
+      identifier TEXT NOT NULL,
+      old_phone TEXT,
+      new_phone TEXT NOT NULL,
+      reason TEXT NOT NULL,
+      status TEXT NOT NULL DEFAULT 'MENUNGGU_TATAP_MUKA',
+      reject_reason TEXT,
+      created_at INTEGER NOT NULL,
+      resolved_at INTEGER,
+      resolved_by TEXT
+    );
+    CREATE INDEX IF NOT EXISTS idx_phone_change_status ON phone_change_requests(status);
+
+    CREATE TABLE IF NOT EXISTS announcement_reads (
+      announcement_id INTEGER NOT NULL REFERENCES announcements(id),
+      user_id INTEGER NOT NULL REFERENCES residents(id),
+      read_at INTEGER NOT NULL,
+      PRIMARY KEY (announcement_id, user_id)
+    );
+
+    CREATE TABLE IF NOT EXISTS aspiration_supports (
+      aspiration_id INTEGER NOT NULL REFERENCES aspirations(id),
+      user_id INTEGER NOT NULL REFERENCES residents(id),
+      created_at INTEGER NOT NULL,
+      PRIMARY KEY (aspiration_id, user_id)
+    );
+
+    CREATE TABLE IF NOT EXISTS letter_logs (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      letter_id INTEGER NOT NULL REFERENCES letters(id),
+      status TEXT NOT NULL,
+      note TEXT,
+      actor_name TEXT,
+      created_at INTEGER NOT NULL
+    );
+    CREATE INDEX IF NOT EXISTS idx_letter_logs_letter ON letter_logs(letter_id);
+
+    CREATE TABLE IF NOT EXISTS family_members (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      family_id INTEGER NOT NULL REFERENCES families(id),
+      full_name TEXT NOT NULL,
+      birth_date TEXT,
+      relation TEXT,
+      nik_enc TEXT,
+      nik_blind TEXT,
+      nik_mask TEXT,
+      created_at INTEGER NOT NULL
+    );
+    CREATE INDEX IF NOT EXISTS idx_family_members_family ON family_members(family_id);
+
+    CREATE TABLE IF NOT EXISTS payment_invoices (
+      payment_id INTEGER NOT NULL REFERENCES payments(id),
+      invoice_id INTEGER NOT NULL REFERENCES invoices(id),
+      PRIMARY KEY (payment_id, invoice_id)
+    );
+    CREATE INDEX IF NOT EXISTS idx_payment_invoices_inv ON payment_invoices(invoice_id);
+
+    CREATE TABLE IF NOT EXISTS idempotency_keys (
+      key TEXT PRIMARY KEY,
+      user_id INTEGER,
+      method TEXT,
+      path TEXT,
+      status INTEGER,
+      response TEXT,
+      created_at INTEGER NOT NULL
+    );
+
+    CREATE TABLE IF NOT EXISTS rt_settings (
+      key TEXT PRIMARY KEY,
+      value TEXT NOT NULL,
+      updated_at INTEGER NOT NULL
+    );
+
+    CREATE TABLE IF NOT EXISTS app_feedback (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      user_id INTEGER NOT NULL REFERENCES residents(id),
+      rating INTEGER NOT NULL CHECK (rating BETWEEN 1 AND 5),
+      category TEXT NOT NULL DEFAULT 'Kemudahan Penggunaan',
+      message TEXT NOT NULL,
+      created_at INTEGER NOT NULL
+    );
+  `);
+
+  // Kolom additive untuk isolasi Multi-RT & Layanan Warga (Laporan, Aspirasi, Surat Resmi).
+  addColumnIfMissing("residents", "rt_code", "TEXT DEFAULT 'RT.14-RW.13'");
+  addColumnIfMissing("families", "rt_code", "TEXT DEFAULT 'RT.14-RW.13'");
+  addColumnIfMissing("cash_accounts", "rt_code", "TEXT DEFAULT 'RT.14-RW.13'");
+  addColumnIfMissing("reports", "rt_code", "TEXT DEFAULT 'RT.14-RW.13'");
+  addColumnIfMissing("aspirations", "rt_code", "TEXT DEFAULT 'RT.14-RW.13'");
+  addColumnIfMissing("events", "rt_code", "TEXT DEFAULT 'RT.14-RW.13'");
+  addColumnIfMissing("announcements", "rt_code", "TEXT DEFAULT 'RT.14-RW.13'");
+  addColumnIfMissing("rt_tokens", "rt_code", "TEXT DEFAULT 'RT.14-RW.13'");
+  addColumnIfMissing("audit_logs", "rt_code", "TEXT DEFAULT 'RT.14-RW.13'");
+  addColumnIfMissing("phone_change_requests", "rt_code", "TEXT DEFAULT 'RT.14-RW.13'");
+
+  addColumnIfMissing("reports", "case_details", "TEXT");
+  addColumnIfMissing("reports", "read_at", "INTEGER");
+  addColumnIfMissing("reports", "estimated_done_at", "TEXT");
+
+  addColumnIfMissing("aspirations", "author_id", "INTEGER");
+  addColumnIfMissing("aspirations", "response_note", "TEXT");
+  addColumnIfMissing("aspirations", "updated_at", "INTEGER");
+
+  addColumnIfMissing("event_rsvps", "reason", "TEXT");
+  addColumnIfMissing("event_rsvps", "remind_me", "INTEGER DEFAULT 0");
+  addColumnIfMissing("event_rsvps", "updated_at", "INTEGER");
+
+  addColumnIfMissing("sessions", "ip_address", "TEXT");
+  addColumnIfMissing("sessions", "location", "TEXT");
+  addColumnIfMissing("sessions", "device_label", "TEXT");
+
+  addColumnIfMissing("letters", "rt_code", "TEXT DEFAULT 'RT.14-RW.13'");
+  addColumnIfMissing("letters", "applicant_address", "TEXT");
+  addColumnIfMissing("letters", "notes", "TEXT");
+  addColumnIfMissing("letters", "attachment_name", "TEXT");
+  addColumnIfMissing("letters", "attachment_mime", "TEXT");
+  addColumnIfMissing("letters", "attachment_data", "TEXT");
+  addColumnIfMissing("letters", "data_confirmed", "INTEGER DEFAULT 0");
+  addColumnIfMissing("letters", "status_reason", "TEXT");
+  addColumnIfMissing("letters", "reviewed_at", "INTEGER");
+  addColumnIfMissing("letters", "rejected_at", "INTEGER");
+  addColumnIfMissing("letters", "revoked_at", "INTEGER");
+  addColumnIfMissing("letters", "revoked_reason", "TEXT");
+  addColumnIfMissing("letters", "replaced_by_id", "INTEGER");
+  addColumnIfMissing("letters", "issued_by_name", "TEXT");
+  addColumnIfMissing("letters", "updated_at", "INTEGER");
+
+  db.exec("CREATE UNIQUE INDEX IF NOT EXISTS idx_letters_number ON letters(number) WHERE number IS NOT NULL");
+  db.exec("CREATE UNIQUE INDEX IF NOT EXISTS idx_letters_qrhash ON letters(qr_hash) WHERE qr_hash IS NOT NULL");
 }
 
 export function getMeta(key: string): string | null {
@@ -473,4 +649,31 @@ export function setMeta(key: string, value: string) {
   db.prepare(
     "INSERT INTO app_meta (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value",
   ).run(key, value);
+}
+
+export function getSetting(key: string, fallback: string): string {
+  if (!db) return fallback;
+  try {
+    const row = db.prepare("SELECT value FROM rt_settings WHERE key = ?").get(key) as { value: string } | undefined;
+    return row?.value ?? fallback;
+  } catch {
+    return fallback;
+  }
+}
+
+export function getNumericSetting(key: string, fallback: number): number {
+  const raw = getSetting(key, "");
+  if (!raw) return fallback;
+  const n = Number(raw);
+  return Number.isFinite(n) ? n : fallback;
+}
+
+export function setSetting(key: string, value: string) {
+  db.prepare(
+    "INSERT INTO rt_settings (key, value, updated_at) VALUES (?, ?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value, updated_at = excluded.updated_at",
+  ).run(key, value, Date.now());
+}
+
+export function getDatabaseFilePath(): string {
+  return dbPath;
 }

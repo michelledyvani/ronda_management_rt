@@ -32,7 +32,6 @@ export function ConfirmPinModal({
             maxLength={6}
             value={pin}
             onChange={(e) => setPin(e.target.value.replace(/\D/g, ""))}
-            placeholder="••••••"
             className="num tracking-[0.3em]"
             autoFocus
           />
@@ -40,7 +39,7 @@ export function ConfirmPinModal({
       )}
       <div className="mt-6 flex gap-3">
         <Button variant="outline" className="flex-1" onClick={() => { setPin(""); onClose(); }} disabled={loading}>
-          Enggak Jadi
+          Batal
         </Button>
         <Button
           className="flex-1"
@@ -48,7 +47,7 @@ export function ConfirmPinModal({
           disabled={needPin && pin.length !== 6}
           onClick={() => onConfirm(pin)}
         >
-          Iya, Saya Setuju
+          Ya, Saya Setuju
         </Button>
       </div>
     </Modal>

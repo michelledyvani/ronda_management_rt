@@ -3,11 +3,25 @@ import { z } from "zod";
 import { db } from "../db.ts";
 import { authenticate, requireRole, requireActive, requireWarga, type AuthedRequest } from "../middleware.ts";
 import { computeKpis, monthlyTrend, cashSummary, currentPeriod } from "../kpi.ts";
+import { getWargaMetrics } from "../wargaMetrics.ts";
 
 export const sieRouter = Router();
 sieRouter.use(authenticate);
 
-sieRouter.get("/kpis", requireRole("ketua"), (_req, res) => {
+function getKetuaRt(uid: number): string {
+  const r = db.prepare("SELECT rt_code FROM residents WHERE id=?").get(uid) as { rt_code?: string | null } | undefined;
+  return r?.rt_code?.trim() || "RT.14-RW.13";
+}
+
+function getDefaultRt(): string {
+  const p = (db.prepare("SELECT rt, rw FROM rt_profile WHERE id=1").get() as any) ?? { rt: "14", rw: "13" };
+  return `RT.${p.rt}-RW.${p.rw}`;
+}
+
+sieRouter.get("/kpis", requireRole("ketua"), (req: AuthedRequest, res) => {
+  if (getKetuaRt(req.user!.uid) !== getDefaultRt()) {
+    return res.status(403).json({ error: "Akses ditolak: Anda tidak memiliki izin melihat ringkasan kinerja RT lain." });
+  }
   res.json({ kpis: computeKpis(), cash: cashSummary(), period: currentPeriod() });
 });
 
@@ -37,28 +51,34 @@ sieRouter.get("/payment-pie", requireRole("ketua"), (_req, res) => {
   ] });
 });
 
-/** Pusat aksi: hal-hal yang butuh keputusan Ketua RT, berurut prioritas. */
-sieRouter.get("/action-center", requireRole("ketua"), (_req, res) => {
-  const pendingResidents = db.prepare("SELECT id, full_name, created_at FROM residents WHERE status='PENDING_ACC' ORDER BY created_at ASC").all() as any[];
-  const waitingPayments = (db.prepare("SELECT COUNT(*) c FROM payments WHERE status='WAITING'").get() as any).c;
+/** Pusat aksi: tepat 5 kartu prioritas dengan tujuan masing-masing (notulen otomatis saat rapat selesai). */
+sieRouter.get("/action-center", requireRole("ketua"), (req: AuthedRequest, res) => {
+  const rtCode = getKetuaRt(req.user!.uid);
+  const pendingResidents = db
+    .prepare("SELECT id, full_name, created_at FROM residents WHERE status IN ('MENUNGGU','PENDING_ACC') AND COALESCE(rt_code,'RT.14-RW.13')=? ORDER BY created_at ASC")
+    .all(rtCode) as any[];
+  const waitingPayments = (db.prepare("SELECT COUNT(*) c FROM payments p LEFT JOIN families f ON f.id=p.family_id WHERE p.status='WAITING' AND COALESCE(f.rt_code,'RT.14-RW.13')=?").get(rtCode) as any).c;
   const now = Date.now();
-  const openReports = db.prepare("SELECT ticket_code,title,urgency,status,sla_due_at,created_at FROM reports WHERE status!='SELESAI'").all() as any[];
+  const openReports = db
+    .prepare("SELECT ticket_code,title,urgency,status,sla_due_at,created_at FROM reports WHERE status!='SELESAI' AND COALESCE(rt_code,'RT.14-RW.13')=?")
+    .all(rtCode) as any[];
   const urgent = openReports.filter((r) => r.urgency === "DARURAT" || (r.sla_due_at && now > r.sla_due_at)).length;
-  const aspirasiBaru = (db.prepare("SELECT COUNT(*) c FROM aspirations WHERE status='DITAMPUNG'").get() as any).c;
-  const lettersPending = (db.prepare("SELECT COUNT(*) c FROM letters WHERE status='DIAJUKAN'").get() as any).c;
-  const minutesPending = (db.prepare("SELECT COUNT(*) c FROM events WHERE status='SELESAI' AND requires_minutes=1 AND id NOT IN (SELECT event_id FROM meeting_minutes WHERE status='FINAL')").get() as any).c;
+  const aspirasiBaru = (db.prepare("SELECT COUNT(*) c FROM aspirations WHERE status='DITAMPUNG' AND COALESCE(rt_code,'RT.14-RW.13')=?").get(rtCode) as any).c;
+  const lettersPending = (db.prepare("SELECT COUNT(*) c FROM letters WHERE status IN ('DIAJUKAN','DIPERIKSA') AND COALESCE(rt_code,'RT.14-RW.13')=?").get(rtCode) as any).c;
+
+  const cards = [
+    { key: "residents", label: "Warga menunggu disetujui", count: pendingResidents.length, to: "/rt/warga", tone: pendingResidents.length > 0 ? "waspada" : "aman" },
+    { key: "payments", label: "Bukti bayar perlu verifikasi", count: waitingPayments, to: "/rt/iuran?tab=verif", tone: waitingPayments > 0 ? "waspada" : "aman" },
+    { key: "reports", label: "Laporan perlu ditindak", count: openReports.length, to: "/rt/layanan?tab=reports", tone: openReports.length > 0 ? "bahaya" : "aman" },
+    { key: "aspirasi", label: "Aspirasi baru perlu ditanggapi", count: aspirasiBaru, to: "/rt/layanan?tab=aspirasi", tone: aspirasiBaru > 0 ? "emerald" : "aman" },
+    { key: "letters", label: "Permohonan surat menunggu", count: lettersPending, to: "/rt/layanan?tab=surat", tone: lettersPending > 0 ? "waspada" : "aman" },
+  ];
+
   res.json({
-    totalTasks: pendingResidents.length + waitingPayments + openReports.length + aspirasiBaru + lettersPending + minutesPending,
+    totalTasks: pendingResidents.length + waitingPayments + openReports.length + aspirasiBaru + lettersPending,
     openReports: openReports.length,
     urgentReports: urgent,
-    cards: [
-      { key: "residents", label: "Warga menunggu persetujuan", count: pendingResidents.length, to: "/rt/warga", tone: "waspada" },
-      { key: "payments", label: "Bukti bayar menunggu verifikasi", count: waitingPayments, to: "/rt/iuran", tone: "waspada" },
-      { key: "reports", label: "Keluhan/laporan perlu ditindak", count: openReports.length, to: "/rt/layanan", tone: "bahaya" },
-      { key: "aspirasi", label: "Aspirasi baru perlu ditanggapi", count: aspirasiBaru, to: "/rt/layanan", tone: "emerald" },
-      { key: "letters", label: "Permohonan surat menunggu", count: lettersPending, to: "/rt/layanan", tone: "waspada" },
-      { key: "minutes", label: "Notulen rapat belum terbit", count: minutesPending, to: "/rt/kegiatan", tone: "bahaya" },
-    ].filter((c) => c.count > 0),
+    cards,
   });
 });
 
@@ -76,14 +96,24 @@ sieRouter.get("/drilldown/finance", requireRole("ketua"), (_req, res) => {
 });
 
 sieRouter.get("/drilldown/participation", requireRole("ketua"), (_req, res) => {
-  const events = db.prepare("SELECT id,title,category,date FROM events ORDER BY date DESC LIMIT 20").all() as any[];
+  const totalKK = (db.prepare("SELECT COUNT(*) c FROM families WHERE status='ACTIVE'").get() as any).c || 1;
+  const events = db.prepare("SELECT id,title,category,date,status,location,participant_group FROM events ORDER BY date DESC LIMIT 30").all() as any[];
   const out = events.map((e) => {
-    const hadir = (db.prepare("SELECT COUNT(*) c FROM event_rsvps WHERE event_id=? AND status='HADIR'").get(e.id) as any).c;
-    const checkins = (db.prepare("SELECT COUNT(*) c FROM event_checkins WHERE event_id=?").get(e.id) as any).c;
+    const rsvp = (statuses: string[]) => {
+      const ph = statuses.map(() => "?").join(",");
+      return (db.prepare(`SELECT COUNT(*) c FROM event_rsvps WHERE event_id=? AND status IN (${ph})`).get(e.id, ...statuses) as any).c;
+    };
+    const hadir = rsvp(["HADIR"]);
+    const telat = rsvp(["TELAT"]);
+    const belum = rsvp(["BELUM_PASTIKAN", "MUNGKIN"]);
+    const tidak = rsvp(["TIDAK"]);
+    const checkins = (db.prepare("SELECT COUNT(DISTINCT family_id) c FROM event_checkins WHERE event_id=?").get(e.id) as any).c;
     const minutes = db.prepare("SELECT status FROM meeting_minutes WHERE event_id=? ORDER BY id DESC LIMIT 1").get(e.id) as any;
-    return { ...e, rsvpHadir: hadir, checkins, minutes: minutes?.status ?? "BELUM" };
+    const invitedKK = totalKK;
+    const pct = invitedKK > 0 ? Math.min(100, Math.round((checkins / invitedKK) * 100)) : 0;
+    return { ...e, rsvpHadir: hadir, rsvpTelat: telat, rsvpBelum: belum, rsvpTidak: tidak, checkins, invitedKK, pct, minutes: minutes?.status ?? "BELUM" };
   });
-  res.json({ events: out });
+  res.json({ events: out, totalKK });
 });
 
 sieRouter.get("/drilldown/sla", requireRole("ketua"), (_req, res) => {
@@ -139,28 +169,57 @@ sieRouter.post("/whatif", requireRole("ketua"), (req, res) => {
   });
 });
 
-/** KPI RAG pribadi untuk beranda warga. */
+/** Ringkasan capaian pribadi untuk beranda warga (sumber data tunggal bersama rincian). */
 sieRouter.get("/warga-scorecard", requireWarga, (req: AuthedRequest, res) => {
-  const me = db.prepare("SELECT family_id FROM residents WHERE id=?").get(req.user!.uid) as any;
-  const invoices = db.prepare("SELECT status FROM invoices WHERE family_id=?").all(me.family_id) as any[];
-  const total = invoices.length || 1;
-  const paid = invoices.filter((i) => i.status === "PAID").length;
-  const ratio = (paid / total) * 100;
+  const { activeYear, iuran, kehadiran, aduan } = getWargaMetrics(req.user!.uid);
+  const rag = (v: number | null, g: number, a: number) =>
+    v === null ? "NEUTRAL" : v >= g ? "GREEN" : v >= a ? "AMBER" : "RED";
 
-  const cash = cashSummary();
-  const target = (db.prepare("SELECT emergency_target t FROM rt_profile WHERE id=1").get() as any)?.t || 1;
-  const emergencyPct = Math.min(100, (cash.emergency / target) * 100);
-
-  const closed = db.prepare("SELECT closed_at,sla_due_at FROM reports WHERE status='SELESAI'").all() as any[];
-  const onTime = closed.filter((r) => !r.sla_due_at || r.closed_at <= r.sla_due_at).length;
-  const sla = closed.length ? (onTime / closed.length) * 100 : 100;
-
-  const rag = (v: number, g: number, a: number) => (v >= g ? "GREEN" : v >= a ? "AMBER" : "RED");
   res.json({
+    activeYear,
     cards: [
-      { key: "iuran", label: "Kepatuhan Iuran Pribadi", display: `${paid}/${total} bulan`, status: rag(ratio, 90, 75), sub: "lunas tahun ini" },
-      { key: "darurat", label: "Target Dana Darurat RT", display: `${emergencyPct.toFixed(0)}%`, status: rag(emergencyPct, 90, 60), sub: "tercapai bersama" },
-      { key: "sla", label: "SLA Layanan Lingkungan", display: `${sla.toFixed(0)}%`, status: rag(sla, 85, 65), sub: "aduan tuntas tepat waktu" },
+      {
+        key: "iuran",
+        label: "Iuran Tepat Waktu",
+        display: iuran.percentage === null ? "Belum ada data" : `${iuran.percentage}%`,
+        status: rag(iuran.percentage, 90, 75),
+        sub:
+          iuran.percentage === null
+            ? "Belum ada bulan wajib bayar"
+            : `${iuran.onTimeCount}/${iuran.totalEligible} bulan tepat waktu (≤ tgl 10)`,
+        to: `/app/kas?tab=iuran&year=${activeYear}`,
+        numerator: iuran.onTimeCount,
+        denominator: iuran.totalEligible,
+        percentage: iuran.percentage,
+      },
+      {
+        key: "kehadiran",
+        label: "Kehadiran Kegiatan",
+        display: kehadiran.percentage === null ? "Belum ada data" : `${kehadiran.percentage}%`,
+        status: rag(kehadiran.percentage, 60, 40),
+        sub:
+          kehadiran.percentage === null
+            ? "Belum ada kegiatan selesai"
+            : `${kehadiran.attendedCount} dari ${kehadiran.totalFinished} kegiatan selesai (target 60%)`,
+        to: "/app/kegiatan?tab=kehadiran",
+        numerator: kehadiran.attendedCount,
+        denominator: kehadiran.totalFinished,
+        percentage: kehadiran.percentage,
+      },
+      {
+        key: "aduan",
+        label: "Aduan Selesai Tepat Waktu",
+        display: aduan.percentage === null ? "Belum ada data" : `${aduan.percentage}%`,
+        status: rag(aduan.percentage, 90, 70),
+        sub:
+          aduan.percentage === null
+            ? "Kinerja pengurus atas aduan Anda"
+            : `Kinerja pengurus atas aduan Anda · ${aduan.onTimeCount}/${aduan.totalEligible} (≤ 7 hari)`,
+        to: "/app/layanan?tab=lacak",
+        numerator: aduan.onTimeCount,
+        denominator: aduan.totalEligible,
+        percentage: aduan.percentage,
+      },
     ],
   });
 });

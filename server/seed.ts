@@ -72,7 +72,7 @@ const accRutin = Number(insAccount.run("Kas Rutin RT", "RUTIN", 0, "BCA 12345678
 const accDarurat = Number(insAccount.run("Dana Darurat RT", "DARURAT", 10_000_000, "BCA 1234567890 a.n. Kas RT 14", null, 1, "2024-01-01", null, now).lastInsertRowid);
 const accSaluran = Number(insAccount.run("Perbaikan Saluran Gang B", "KHUSUS", 20_000_000, "Mandiri 0987654321 a.n. Panitia Saluran", "QRIS Panitia", 1, "2026-09-01", null, now).lastInsertRowid);
 // Kantong khusus yang sudah selesai & diarsipkan (riwayat).
-Number(insAccount.run("Qurban Idul Adha 2026", "KHUSUS", 15_000_000, null, null, 0, "2026-04-01", now - 120 * 86400000, now).lastInsertRowid);
+const accQurban = Number(insAccount.run("Qurban Idul Adha 2026", "KHUSUS", 15_000_000, null, null, 0, "2026-04-01", now - 120 * 86400000, now).lastInsertRowid);
 
 // ---- Keluarga & warga ----
 // 120 KK: 30 per gang. Status: ~98 ACTIVE, 7 PENDING, 15 INACTIVE.
@@ -173,7 +173,9 @@ for (const fid of activeFamilyIds) {
         else if (reliability < 0.25) { if (idx === 11) status = "UNPAID"; else if (idx === 10) status = rnd() < 0.5 ? "WAITING" : "PAID"; }
         else { if (idx === 11 && rnd() < 0.1) status = "WAITING"; }
       } else if (reliability < 0.1 && rnd() < 0.3) status = "UNPAID"; // tahun lampau mayoritas lunas
-      const paidAt = status === "PAID" ? now : null;
+      const paidAt = status === "PAID"
+        ? new Date(Number(year), idx, idx === 9 && fid === demoActiveFamilyId ? 13 : 6, 10, 0, 0).getTime()
+        : null;
       insInvoice.run(campaignId, fid, 50000, status, period, now, paidAt);
       if (status === "PAID") paidTotalByMonth[period] = (paidTotalByMonth[period] ?? 0) + 50000;
     }
@@ -209,18 +211,29 @@ months.forEach((period) => {
     appendCash({ type: "OUT", pos, account_id: accRutin, description: pick(OUT_DESC[pos]), amount, occurred_on: `${period}-${String(randInt(12, 26)).padStart(2, "0")}`, note_photo: "nota.jpg", created_by: "seed" });
   }
 });
-// Pemasukan kantong khusus (iuran saluran Gang B) + pengeluaran besar Four-Eyes.
+// Pemasukan & pengeluaran kantong darurat dan khusus agar setiap kantong memiliki dana masuk & keluar.
+appendCash({ type: "OUT", pos: "Kegiatan & Sosial Warga", account_id: accDarurat, description: "Bantuan darurat perbaikan atap warga terdampak angin kencang", amount: 850_000, occurred_on: "2026-07-19", note_photo: "nota-darurat.jpg", created_by: "seed" });
+appendCash({ type: "OUT", pos: "Pembangunan & Fasilitas", account_id: accDarurat, description: "Pengadaan pompa air cadangan antisipasi genangan hujan", amount: 920_000, occurred_on: "2026-11-08", note_photo: "nota-pompa.jpg", created_by: "seed" });
 appendCash({ type: "IN", pos: "Iuran Khusus", account_id: accSaluran, description: "Pengumpulan iuran perbaikan saluran Gang B", amount: 11_500_000, occurred_on: "2026-10-05", created_by: "seed" });
 appendCash({ type: "OUT", pos: "Pembangunan & Fasilitas", account_id: accSaluran, description: "Termin-1 perbaikan saluran Gang B", amount: 8_500_000, occurred_on: "2026-10-18", note_photo: "nota-saluran.jpg", four_eyes_by: "Bendahara", created_by: "seed" });
+appendCash({ type: "IN", pos: "Iuran Khusus", account_id: accQurban, description: "Patungan Qurban Idul Adha 2026 warga RT 14", amount: 15_000_000, occurred_on: "2026-05-20", created_by: "seed" });
+appendCash({ type: "OUT", pos: "Kegiatan & Sosial Warga", account_id: accQurban, description: "Pembelian hewan qurban & perlengkapan distribusi warga", amount: 14_750_000, occurred_on: "2026-06-05", note_photo: "nota-qurban.jpg", four_eyes_by: "Bendahara", created_by: "seed" });
 
-// ---- Keluhan/Laporan ----
+// ---- Laporan Warga ----
 const CATS = ["Jalan/Infrastruktur", "Kebersihan", "Lampu/Listrik", "Drainase/Banjir", "Keamanan"];
+const CAT_DONE_PHOTO: Record<string, string> = {
+  "Jalan/Infrastruktur": "/gallery/kerja-bakti.jpg",
+  Kebersihan: "/gallery/kerja-bakti.jpg",
+  "Lampu/Listrik": "/gallery/ronda.jpg",
+  "Drainase/Banjir": "/gallery/kerja-bakti.jpg",
+  Keamanan: "/gallery/ronda.jpg",
+};
 const URG = ["RENDAH", "SEDANG", "TINGGI", "DARURAT"];
 const insReport = db.prepare(
-  `INSERT INTO reports (ticket_code,kind,category,urgency,title,chronology,location,incident_at,anonymous,family_id,reporter_id,status,pj,supports,sla_due_at,created_at,closed_at)
-   VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`,
+  `INSERT INTO reports (ticket_code,kind,category,urgency,title,chronology,location,incident_at,anonymous,family_id,reporter_id,status,pj,supports,sla_due_at,read_at,estimated_done_at,created_at,closed_at)
+   VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`,
 );
-const insTl = db.prepare("INSERT INTO report_timelines (report_id,status,note,created_at) VALUES (?,?,?,?)");
+const insTl = db.prepare("INSERT INTO report_timelines (report_id,status,note,photo,created_at) VALUES (?,?,?,?,?)");
 for (let i = 0; i < 32; i++) {
   const cat = pick(CATS); const urg = pick(URG);
   const created = now - randInt(5, 300) * 86400000;
@@ -231,16 +244,26 @@ for (let i = 0; i < 32; i++) {
   const closed = done ? (onTime ? slaDue - randInt(1, 10) * 3600000 : slaDue + randInt(1, 30) * 3600000) : null;
   const reporter = i === 0 ? demoWargaId : null;
   const tk = "TKT-" + (100000 + i * 37).toString(36).toUpperCase().slice(0, 8);
+  const st = done ? "SELESAI" : pick(["TERKIRIM", "DIBACA", "DIPROSES"]);
+  const readAt = st !== "TERKIRIM" ? created + 1800000 : null;
+  const estDone = (st === "DIPROSES" || st === "SELESAI") ? new Date(slaDue).toISOString().slice(0, 10) : null;
+  const pjName = (st === "DIPROSES" || st === "SELESAI") ? pick(["Seksi Kebersihan", "Satgas Lingkungan"]) : null;
   const r = insReport.run(
-    tk, rnd() < 0.5 ? "KELUHAN" : "LAPORAN", cat, urg,
+    tk, "LAPORAN", cat, urg,
     `${cat} di ${pick(GANGS)}`, "Dilaporkan warga via portal.", `${pick(GANGS)} No.${randInt(1, 30)}`,
     new Date(created).toISOString().slice(0, 10), 0, activeFamilyIds[i % activeFamilyIds.length], reporter,
-    done ? "SELESAI" : pick(["TERKIRIM", "VERIFIKASI", "DIPROSES"]), done ? pick(["Seksi Kebersihan", "Satgas Lingkungan"]) : null,
-    randInt(0, 12), slaDue, created, closed,
+    st, pjName,
+    randInt(0, 12), slaDue, readAt, estDone, created, closed,
   );
   const rid = Number(r.lastInsertRowid);
-  insTl.run(rid, "TERKIRIM", "Laporan diterima sistem", created);
-  if (done) { insTl.run(rid, "DIPROSES", "Ditangani PJ lapangan", created + 3600000); insTl.run(rid, "SELESAI", "Penanganan tuntas, foto akhir dilampirkan", closed!); }
+  insTl.run(rid, "TERKIRIM", "Laporan diterima sistem dan menunggu dibaca Ketua RT.", null, created);
+  if (readAt) insTl.run(rid, "DIBACA", "Laporan telah dibaca oleh Ketua RT.", null, readAt);
+  if (st === "DIPROSES" || st === "SELESAI") {
+    insTl.run(rid, "DIPROSES", `Ditangani oleh: ${pjName} · Estimasi selesai: ${estDone}`, null, created + 3600000);
+  }
+  if (done) {
+    insTl.run(rid, "SELESAI", "Penanganan tuntas, foto kondisi akhir terlampir.", CAT_DONE_PHOTO[cat] ?? "/gallery/kerja-bakti.jpg", closed!);
+  }
 }
 
 // ---- Aspirasi ----
@@ -252,20 +275,27 @@ const ASP = [
   ["Tata Tertib", "Jam tamu & portal malam", "Tingkatkan keamanan"],
 ];
 const insAsp = db.prepare("INSERT INTO aspirations (category,scope,title,background,solution,benefit,anonymous,family_id,status,supports,created_at) VALUES (?,?,?,?,?,?,?,?,?,?,?)");
-ASP.forEach((a, i) => insAsp.run(a[0], pick(["GANG", "RT"]), a[1], a[2], "Diusulkan dibahas pada rapat RT.", "Manfaat langsung bagi warga.", 0, activeFamilyIds[i], pick(["DITAMPUNG", "DIBAHAS", "DIADOPSI"]), randInt(3, 45), now - randInt(10, 120) * 86400000));
+ASP.forEach((a, i) => insAsp.run(a[0], pick(["GANG", "RT"]), a[1], a[2], "Diusulkan dibahas pada rapat RT.", "Manfaat langsung bagi warga.", 1, activeFamilyIds[i + 5], pick(["DITAMPUNG", "DIBAHAS", "DIADOPSI"]), randInt(3, 45), now - randInt(10, 120) * 86400000));
 
 // ---- Surat ----
-const insLetter = db.prepare("INSERT INTO letters (number,code,type,applicant_name,family_id,requester_id,purpose,format,status,qr_hash,created_at,issued_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)");
-insLetter.run("001/SKet/RT.14-RW.13/XI/2026", "SKet", "Surat Keterangan Domisili", "Andi Nugraha", demoActiveFamilyId, demoWargaId, "Pembukaan rekening bank", "PDF", "TERBIT", "a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4", now - 20 * 86400000, now - 20 * 86400000);
-insLetter.run(null, "SPeng", "Surat Pengantar KTP", "Andi Nugraha", demoActiveFamilyId, demoWargaId, "Perpanjangan KTP", "PDF", "DIAJUKAN", null, now - 2 * 86400000, null);
+const insLetter = db.prepare(
+  `INSERT INTO letters (number,code,type,applicant_name,applicant_address,family_id,requester_id,rt_code,purpose,format,data_confirmed,status,qr_hash,issued_by_name,created_at,reviewed_at,issued_at,updated_at)
+   VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`,
+);
+const l1 = insLetter.run("001/SKet/RT.14-RW.13/XI/2026", "SKet", "Surat Keterangan Domisili", "Andi Nugraha", "Gang A No. 12, RT 14 / RW 13, Kel. Sidotopo Wetan, Surabaya", demoActiveFamilyId, demoWargaId, "RT.14-RW.13", "Pembukaan rekening bank", "FISIK", 1, "TERBIT", "a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4", "Bapak Ketua RT 14", now - 20 * 86400000, now - 20 * 86400000 + 3600000, now - 19 * 86400000, now - 19 * 86400000);
+db.prepare("INSERT INTO letter_logs (letter_id,status,note,actor_name,created_at) VALUES (?,?,?,?,?)").run(l1.lastInsertRowid, "DIAJUKAN", "Pengajuan surat diterima sistem.", "Andi Nugraha", now - 20 * 86400000);
+db.prepare("INSERT INTO letter_logs (letter_id,status,note,actor_name,created_at) VALUES (?,?,?,?,?)").run(l1.lastInsertRowid, "TERBIT", "Surat diterbitkan dengan nomor 001/SKet/RT.14-RW.13/XI/2026.", "Bapak Ketua RT 14", now - 19 * 86400000);
+
+const l2 = insLetter.run(null, "SPeng", "Surat Pengantar KTP/KK", "Andi Nugraha", "Gang A No. 12, RT 14 / RW 13, Kel. Sidotopo Wetan, Surabaya", demoActiveFamilyId, demoWargaId, "RT.14-RW.13", "Perpanjangan KTP", "FISIK", 1, "DIAJUKAN", null, null, now - 2 * 86400000, null, null, now - 2 * 86400000);
+db.prepare("INSERT INTO letter_logs (letter_id,status,note,actor_name,created_at) VALUES (?,?,?,?,?)").run(l2.lastInsertRowid, "DIAJUKAN", "Pengajuan surat diterima sistem.", "Andi Nugraha", now - 2 * 86400000);
 
 // ---- Kegiatan, RSVP, presensi, notulen ----
 const EVENTS = [
-  ["Rapat Bulanan RT Desember", "Rapat Kerja RT", "2026-12-25", 1, 1],
+  ["Rapat Bulanan RT Desember", "Rapat Kerja RT", "2026-12-29", 1, 1],
   ["Kerja Bakti Bersih Gang", "Kerja Bakti Bersama", "2026-11-16", 0, 0],
   ["Posyandu Balita & Lansia", "Posyandu Terpadu", "2026-11-05", 0, 0],
   ["Rapat Panitia 17 Agustus", "Rapat Panitia Khusus", "2026-08-01", 1, 1],
-  ["Senam Sehat Minggu Pagi", "Acara Sosial / Olahraga", "2026-10-12", 0, 0],
+  ["Senam Sehat Minggu Pagi", "Acara Sosial / Olahraga", "2026-10-11", 0, 0],
 ];
 const insEvent = db.prepare(
   `INSERT INTO events (title,category,agenda,date,start_time,end_time,rsvp_deadline,location,participant_group,mandatory,pj_name,pj_role,pj_wa,notulis,qr_enabled,qr_window,requires_minutes,status,created_at)
@@ -276,7 +306,7 @@ const insCheckin = db.prepare("INSERT OR IGNORE INTO event_checkins (event_id,fa
 const insMinutes = db.prepare("INSERT INTO meeting_minutes (event_id,summary,decisions,action_items,checksum,status,created_at,finalized_at) VALUES (?,?,?,?,?,?,?,?)");
 
 EVENTS.forEach(([title, cat, date, mandatory, needMin], idx) => {
-  const isToday = date === "2026-12-25";
+  const isToday = date === "2026-12-29";
   const status = isToday ? "TERJADWAL" : "TERARSIP";
   const ev = insEvent.run(
     title, cat, "Agenda pembahasan lingkungan RT.", date, "19:30", "21:30", `${date}T17:00`,
@@ -291,9 +321,37 @@ EVENTS.forEach(([title, cat, date, mandatory, needMin], idx) => {
     insRsvp.run(eid, fid, pick(["HADIR", "HADIR", "MUNGKIN", "TIDAK"]));
     if (!isToday && rnd() < 0.75) insCheckin.run(eid, fid, "QR", now - randInt(1, 200) * 86400000);
   }
-  if (needMin && !isToday) {
+  if (!isToday) {
     const cs = "cs" + (idx + 1) + "f".repeat(60);
-    insMinutes.run(eid, "Pembahasan agenda lingkungan & keputusan bersama.", "Disepakati program kerja bulan berikutnya.", "PJ: Seksi terkait; tenggat 2 minggu.", cs.slice(0, 64), "FINAL", now, now - randInt(1, 100) * 86400000);
+    const notesByTitle: Record<string, [string, string, string]> = {
+      "Kerja Bakti Bersih Gang": [
+        "Kerja bakti membersihkan saluran air dan area umum Gang A–D berjalan lancar dengan partisipasi aktif warga.",
+        "Saluran air utama bersih dari endapan; 3 titik penutup got yang rusak telah didata untuk perbaikan.",
+        "Seksi Pembangunan menjadwalkan perbaikan tutup selokan Gang C pada awal bulan depan.",
+      ],
+      "Posyandu Balita & Lansia": [
+        "Pelayanan penimbangan balita, pemberian PMT, dan pemeriksaan tekanan darah lansia terlaksana tertib.",
+        "Seluruh balita terdaftar terpantau tumbuh kembangnya; 18 lansia mengikuti pemeriksaan rutin.",
+        "Kader PKK menyiapkan pengadaan vitamin tambahan dan jadwal Posyandu bulan berikutnya.",
+      ],
+      "Senam Sehat Minggu Pagi": [
+        "Kegiatan senam pagi bersama diikuti antusias oleh warga lintas usia di halaman balai RT.",
+        "Suasana keakraban antarwarga meningkat dan kegiatan selesai tepat waktu tanpa kendala.",
+        "Panitia mengusulkan variasi instruktur serta penambahan stok air mineral untuk agenda berikutnya.",
+      ],
+    };
+    const [summary, decisions, actions] = needMin
+      ? [
+          "Pembahasan agenda lingkungan, pembagian kepanitiaan, dan rencana anggaran kegiatan bersama.",
+          "Disepakati susunan panitia, jadwal pelaksanaan, serta transparansi laporan anggaran melalui portal RT.",
+          "PJ: Seksi terkait & Bendahara RT; tenggat laporan persiapan 2 minggu.",
+        ]
+      : (notesByTitle[title as string] ?? [
+          "Kegiatan terlaksana dengan baik dan partisipasi warga berjalan kondusif.",
+          "Seluruh rangkaian acara selesai sesuai jadwal.",
+          "Evaluasi dicatat sebagai bahan perbaikan pelaksanaan kegiatan selanjutnya.",
+        ]);
+    insMinutes.run(eid, summary, decisions, actions, cs.slice(0, 64), "FINAL", now, now - randInt(1, 100) * 86400000);
   }
 });
 
@@ -314,10 +372,39 @@ for (const [gtitle, ematch] of [["Kerja Bakti Bersih Gang", "Kerja Bakti"], ["Po
   if (ev) db.prepare("UPDATE gallery SET event_id=? WHERE title=?").run(ev.id, gtitle);
 }
 
-const insAnn = db.prepare("INSERT INTO announcements (title,body,category,pinned,created_at) VALUES (?,?,?,?,?)");
-insAnn.run("Jadwal Fogging DBD", "Fogging serentak Sabtu 27 Des 2026 pukul 06.00. Mohon buka pintu & jendela.", "Kesehatan", 1, now);
-insAnn.run("Pemadaman Listrik Terjadwal", "PLN memberitahukan pemeliharaan jaringan Minggu 28 Des 09.00–12.00.", "Utilitas", 0, now);
-insAnn.run("Pengambilan Bansos Kelurahan", "Warga penerima bansos mengambil di balai RW mulai 29 Des.", "Bansos", 0, now);
+const insAnn = db.prepare("INSERT INTO announcements (title,body,category,pinned,expires_at,created_at) VALUES (?,?,?,?,?,?)");
+insAnn.run(
+  "Jadwal Fogging DBD",
+  "Fogging serentak Minggu, 27 Des 2026 pukul 06.00 WIB. Mohon buka pintu & jendela.",
+  "Kesehatan",
+  1,
+  new Date("2026-12-30T23:59:00+07:00").getTime(),
+  new Date("2026-12-24T08:00:00+07:00").getTime(),
+);
+insAnn.run(
+  "Pemadaman Listrik Terjadwal",
+  "PLN memberitahukan pemeliharaan jaringan Senin, 28 Des 2026 pukul 09.00–12.00 WIB.",
+  "Utilitas",
+  0,
+  new Date("2026-12-29T23:59:00+07:00").getTime(),
+  new Date("2026-12-25T09:30:00+07:00").getTime(),
+);
+insAnn.run(
+  "Pengambilan Bansos Kelurahan",
+  "Warga penerima bansos mengambil di Balai RW mulai Selasa, 29 Des 2026.",
+  "Bansos",
+  0,
+  new Date("2027-01-05T23:59:00+07:00").getTime(),
+  new Date("2026-12-26T10:00:00+07:00").getTime(),
+);
+insAnn.run(
+  "Kerja Bakti Persiapan Musim Hujan",
+  "Pembersihan saluran air seluruh gang pada Minggu, 13 Des 2026 pukul 07.00 WIB.",
+  "Umum",
+  0,
+  new Date("2026-12-15T23:59:00+07:00").getTime(),
+  new Date("2026-12-09T08:00:00+07:00").getTime(),
+);
 
 // Pastikan akun warga demo punya tagihan tertunggak agar alur "Bayar Semua" bisa dicoba.
 db.prepare("UPDATE invoices SET status='UNPAID', paid_at=NULL WHERE family_id=? AND period IN ('2026-11','2026-12')").run(demoActiveFamilyId);

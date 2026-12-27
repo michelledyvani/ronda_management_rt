@@ -1,0 +1,273 @@
+openapi: 3.0.3
+info:
+  title: RONDA — Sistem Manajemen RT Digital API
+  version: 1.0.0
+  description: >
+    REST API portal administrasi lingkungan RT terpadu (Express + TypeScript + SQLite sql.js).
+    Mendukung autentikasi terpadu (JWT + Refresh HttpOnly + 2FA PIN/OTP untuk Ketua RT),
+    isolasi Multi-RT (`rt_code`), enkripsi AES-256-GCM untuk NIK/KK, rantai audit SHA-256,
+    serta dashboard SIE (KPI & drilldown).
+servers:
+  - url: http://localhost:4000/api
+    description: Server pengembangan lokal
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+    pinHeader:
+      type: apiKey
+      in: header
+      name: x-pin
+      description: PIN otorisasi Ketua RT 6 digit untuk aksi sensitif
+  schemas:
+    ErrorResponse:
+      type: object
+      properties:
+        error:
+          type: string
+          example: Email atau kata sandi salah
+        code:
+          type: string
+          nullable: true
+paths:
+  /health:
+    get:
+      tags: [Sistem]
+      summary: Cek kesehatan server API
+      responses:
+        "200":
+          description: Server sehat
+  /public/stats:
+    get:
+      tags: [Publik]
+      summary: Statistik ringkas publik & saldo kas agregat untuk Landing Page
+      responses:
+        "200":
+          description: Statistik publik tanpa data pribadi
+  /public/letters/verify/{hash}:
+    get:
+      tags: [Publik]
+      summary: Verifikasi keabsahan surat resmi via token QR (tanpa NIK & alamat)
+      parameters:
+        - in: path
+          name: hash
+          required: true
+          schema: { type: string }
+      responses:
+        "200": { description: Status surat Sah atau Dicabut }
+        "404": { description: Dokumen tidak ditemukan }
+  /auth/login:
+    post:
+      tags: [Autentikasi]
+      summary: Portal masuk tunggal (Warga langsung sesi; Ketua RT lanjut 2FA PIN + OTP)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email, password]
+              properties:
+                email: { type: string, format: email }
+                password: { type: string }
+      responses:
+        "200": { description: Token akses atau tantangan 2FA }
+        "401": { description: Kredensial salah }
+        "429": { description: Rate limit terlampaui }
+  /auth/verify-second-factor:
+    post:
+      tags: [Autentikasi]
+      summary: Verifikasi PIN + OTP 2FA untuk Ketua RT (maks 5x salah)
+      responses:
+        "200": { description: Sesi penuh Ketua RT terbit }
+        "401": { description: PIN atau OTP salah }
+        "423": { description: Terkunci setelah 5x salah }
+  /auth/register:
+    post:
+      tags: [Autentikasi]
+      summary: Pendaftaran warga dengan kode undangan & pencocokan KK
+      responses:
+        "201": { description: Pendaftaran dicatat & OTP dikirim }
+        "400": { description: Kode undangan tidak valid atau kedaluwarsa }
+  /auth/forgot-password:
+    post:
+      tags: [Autentikasi]
+      summary: Minta OTP reset kata sandi (respons generik anti-enumeration)
+      responses:
+        "200": { description: Pesan generik }
+  /auth/reset-password:
+    post:
+      tags: [Autentikasi]
+      summary: Reset kata sandi dengan OTP 6 digit & sandi baru minimal 15 karakter
+      responses:
+        "200": { description: Kata sandi diperbarui & sesi lama dicabut }
+  /auth/refresh:
+    post:
+      tags: [Autentikasi]
+      summary: Perbarui access token menggunakan refresh cookie HttpOnly SameSite=Strict
+      responses:
+        "200": { description: Access token baru }
+        "401": { description: Sesi tidak valid atau sudah dicabut }
+  /auth/logout:
+    post:
+      tags: [Autentikasi]
+      summary: Keluar akun dan nonaktifkan sesi di database
+      responses:
+        "200": { description: Sesi dicabut }
+  /me/home:
+    get:
+      tags: [Warga]
+      summary: Data beranda warga aktif
+      security: [{ bearerAuth: [] }]
+      responses:
+        "200": { description: Ringkasan beranda warga }
+  /me/feedback:
+    post:
+      tags: [Warga]
+      summary: Kirim masukan & rating pengalaman penggunaan aplikasi (UX Feedback)
+      security: [{ bearerAuth: [] }]
+      responses:
+        "201": { description: Masukan tersimpan }
+  /dues/my-invoices:
+    get:
+      tags: [Kas & Iuran]
+      summary: Daftar tagihan iuran milik keluarga warga
+      security: [{ bearerAuth: [] }]
+      responses:
+        "200": { description: Daftar tagihan beserta status }
+  /dues/pay:
+    post:
+      tags: [Kas & Iuran]
+      summary: Unggah bukti bayar iuran (anti bayar ganda & idempotent)
+      security: [{ bearerAuth: [] }]
+      responses:
+        "201": { description: Bukti bayar tercatat menunggu verifikasi }
+        "409": { description: Tagihan sudah dibayar atau sedang diverifikasi }
+  /dues/payments/{id}/verify:
+    post:
+      tags: [Kas & Iuran]
+      summary: Verifikasi bukti bayar oleh Ketua RT (atomik, wajib PIN)
+      security: [{ bearerAuth: [], pinHeader: [] }]
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: integer }
+      responses:
+        "200": { description: Pembayaran terverifikasi & tercatat di kas }
+  /dues/cash/ledger:
+    get:
+      tags: [Kas & Iuran]
+      summary: Buku transaksi kas RT (filter kantong, tahun, jenis)
+      security: [{ bearerAuth: [] }]
+      responses:
+        "200": { description: Daftar transaksi dan rekap saldo }
+  /dues/cash/entry:
+    post:
+      tags: [Kas & Iuran]
+      summary: Catat pemasukan/pengeluaran kas (nota valid, PIN, & Persetujuan Ganda > 1 jt)
+      security: [{ bearerAuth: [], pinHeader: [] }]
+      responses:
+        "201": { description: Transaksi tercatat permanen di rantai kas }
+        "428": { description: Memerlukan kode persetujuan pengurus kedua }
+  /services/reports:
+    get:
+      tags: [Layanan Warga]
+      summary: Daftar aduan warga di RT terkait (Ketua RT)
+      security: [{ bearerAuth: [] }]
+      responses:
+        "200": { description: Daftar aduan }
+    post:
+      tags: [Layanan Warga]
+      summary: Kirim aduan warga (validasi foto, anti duplikat cepat)
+      security: [{ bearerAuth: [] }]
+      responses:
+        "201": { description: Tiket aduan dibuat }
+  /services/letters:
+    get:
+      tags: [Layanan Warga]
+      summary: Daftar pengajuan surat (Ketua RT, terisolasi per RT)
+      security: [{ bearerAuth: [] }]
+      responses:
+        "200": { description: Daftar surat }
+    post:
+      tags: [Layanan Warga]
+      summary: Ajukan surat resmi warga (lampiran privat tervalidasi magic bytes)
+      security: [{ bearerAuth: [] }]
+      responses:
+        "201": { description: Pengajuan surat dicatat }
+  /residents/{id}/reveal-nik:
+    post:
+      tags: [Warga & Verifikasi]
+      summary: Buka dekripsi AES-256-GCM NIK/KK 60 detik (khusus Ketua RT + sandi ulang + audit)
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: integer }
+      responses:
+        "200": { description: NIK/KK didekripsi sementara }
+  /residents/{id}/erase:
+    post:
+      tags: [Warga & Verifikasi]
+      summary: Hak hapus/anonimisasi data pribadi warga pindah (UU PDP, wajib PIN)
+      security: [{ bearerAuth: [], pinHeader: [] }]
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: integer }
+      responses:
+        "200": { description: PII dihapus & saldo kas tetap utuh }
+  /sie/kpis:
+    get:
+      tags: [SIE]
+      summary: 6 indikator Ringkasan Kinerja RT dengan target dinamis & rute drilldown
+      security: [{ bearerAuth: [] }]
+      responses:
+        "200": { description: Data 6 KPI RT }
+  /sie/whatif:
+    post:
+      tags: [SIE]
+      summary: Simulator What-If arus kas dari database live
+      security: [{ bearerAuth: [] }]
+      responses:
+        "200": { description: Proyeksi saldo & rekomendasi }
+  /admin/audit-logs/verify-chain:
+    get:
+      tags: [Audit & Keamanan]
+      summary: Verifikasi integritas rantai SHA-256 audit_logs dan cash_ledger
+      security: [{ bearerAuth: [] }]
+      responses:
+        "200": { description: Status CHAIN_OK atau INTEGRITY_BREACH }
+  /admin/backup:
+    get:
+      tags: [Audit & Keamanan]
+      summary: Unduh cadangan database SQLite + checksum SHA-256 (wajib PIN)
+      security: [{ bearerAuth: [], pinHeader: [] }]
+      responses:
+        "200": { description: Berkas backup base64 + SHA-256 }
+  /admin/settings:
+    get:
+      tags: [Audit & Keamanan]
+      summary: Ambil konfigurasi dinamis RT (tarif, jatuh tempo, target KPI)
+      security: [{ bearerAuth: [] }]
+      responses:
+        "200": { description: Konfigurasi RT }
+    patch:
+      tags: [Audit & Keamanan]
+      summary: Perbarui konfigurasi dinamis RT tanpa edit kode (wajib PIN)
+      security: [{ bearerAuth: [], pinHeader: [] }]
+      responses:
+        "200": { description: Pengaturan diperbarui }
+  /admin/crypto-lab:
+    post:
+      tags: [Audit & Keamanan]
+      summary: Demo perbandingan kriptografi klasik (Caesar/Vigenère), modern (AES-256-GCM), dan kombinasi
+      security: [{ bearerAuth: [] }]
+      responses:
+        "200": { description: Hasil enkripsi, dekripsi, uji anti-tamper, dan tabel perbandingan }
+        "400": { description: Input tidak valid atau menyerupai NIK/KK 16 digit }

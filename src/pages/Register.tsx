@@ -1,150 +1,293 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { Home, ArrowLeft, ShieldCheck, CheckCircle2, Users } from "lucide-react";
-import { api } from "../api/client";
-import { Button, Field, TextInput, Stepper, cn, Badge } from "../components/ui";
+import { ArrowLeft, ShieldCheck, KeyRound, Clock, AlertTriangle } from "lucide-react";
+import { api, setAccess } from "../api/client";
+import { useAuth } from "../store/auth";
+import { Button, Field, TextInput, PasswordInput, Stepper, Badge, cn } from "../components/ui";
 import { toast } from "../store/toast";
 
 export default function Register() {
   const nav = useNavigate();
-  const [step, setStep] = useState(0); // 0 consent, 1 identitas, 2 KK, 3 selesai
-  const [consent, setConsent] = useState(false);
-  const [form, setForm] = useState({ full_name: "", nik: "", email: "", password: "", kk: "", token: "RT-DEMO2026" });
-  const [kkPreview, setKkPreview] = useState<any>(null);
+  const setUser = useAuth((s) => s.setUser);
+  const [step, setStep] = useState(0); // 0: Form klaim/undangan, 1: Verifikasi OTP
+  const [form, setForm] = useState({
+    invite_code: "",
+    full_name: "",
+    birth_date: "",
+    family_member_name: "",
+    email: "",
+    password: "",
+  });
+  const [challenge, setChallenge] = useState("");
+  const [phoneMask, setPhoneMask] = useState("");
+  const [devOtp, setDevOtp] = useState<string | null>(null);
+  const [otp, setOtp] = useState("");
+  const [otpErr, setOtpErr] = useState<string | null>(null);
+  const [otpLocked, setOtpLocked] = useState(false);
+  const [formErr, setFormErr] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
 
-  const set = (k: string, v: string) => setForm((f) => ({ ...f, [k]: v }));
+  const set = (k: keyof typeof form, v: string) => {
+    setForm((f) => ({ ...f, [k]: v }));
+    if (formErr) setFormErr(null);
+  };
+
+  const pwValid = !form.password || form.password.length >= 15;
+  const emailValid = !form.email.trim() || /\S+@\S+\.\S+/.test(form.email.trim());
+  const formValid =
+    form.invite_code.trim().length > 0 &&
+    form.full_name.trim().length >= 2 &&
+    /^\d{4}-\d{2}-\d{2}$/.test(form.birth_date) &&
+    form.family_member_name.trim().length >= 2 &&
+    pwValid &&
+    emailValid;
+
   const pwStrength = form.password.length >= 15 ? "Kuat" : form.password.length >= 8 ? "Sedang" : "Lemah";
   const pwColor = form.password.length >= 15 ? "aman" : form.password.length >= 8 ? "waspada" : "bahaya";
 
-  async function checkKk() {
-    if (!/^\d{16}$/.test(form.kk)) { toast.error("No. KK harus 16 digit"); return; }
+  async function submitRegister(e: React.FormEvent) {
+    e.preventDefault();
+    if (!formValid || loading) return;
     setLoading(true);
+    setFormErr(null);
     try {
-      const r = await api("/auth/kk-preview", { method: "POST", body: { nik: form.nik, kk: form.kk } });
-      setKkPreview(r);
-    } catch (e: any) { toast.error(e.message); } finally { setLoading(false); }
+      const payload: Record<string, any> = {
+        invite_code: form.invite_code,
+        full_name: form.full_name,
+        birth_date: form.birth_date,
+        family_member_name: form.family_member_name,
+      };
+      if (form.email.trim()) payload.email = form.email.trim();
+      if (form.password) payload.password = form.password;
+
+      const r = await api<{
+        challenge: string;
+        phone_mask: string;
+        otp_dev?: string;
+        message: string;
+      }>("/auth/register", { method: "POST", body: payload });
+      setChallenge(r.challenge);
+      setPhoneMask(r.phone_mask);
+      setDevOtp(r.otp_dev ?? null);
+      setOtp("");
+      setOtpErr(null);
+      setOtpLocked(false);
+      setStep(1);
+      toast.info(r.message);
+    } catch (err: any) {
+      const msg = err?.message || "Pendaftaran gagal";
+      setFormErr(msg);
+      toast.error(msg);
+    } finally {
+      setLoading(false);
+    }
   }
 
-  async function submit() {
+  async function submitOtp(e: React.FormEvent) {
+    e.preventDefault();
+    if (otp.length !== 6 || loading || otpLocked) return;
     setLoading(true);
+    setOtpErr(null);
     try {
-      await api("/auth/register", { method: "POST", body: { consent, ...form } });
-      setStep(3);
-    } catch (e: any) { toast.error(e.message); } finally { setLoading(false); }
+      const r = await api<{ access: string; user: any; status: string; message: string }>(
+        "/auth/register/verify-otp",
+        { method: "POST", body: { challenge, code: otp } },
+      );
+      setAccess(r.access);
+      setUser(r.user);
+      toast.success("Verifikasi OTP berhasil. Menunggu persetujuan Ketua RT.");
+      nav("/pending", { replace: true });
+    } catch (err: any) {
+      const msg = err?.message || "Verifikasi OTP gagal";
+      setOtpErr(msg);
+      if (err?.status === 423 || /dikunci|terkunci/i.test(msg)) {
+        setOtpLocked(true);
+      }
+      toast.error(msg);
+    } finally {
+      setLoading(false);
+    }
   }
-
-  const step1Valid = form.full_name.length >= 3 && /^\d{16}$/.test(form.nik) && /\S+@\S+\.\S+/.test(form.email) && form.password.length >= 15 && form.token;
 
   return (
     <div className="min-h-screen bg-cream">
       <header className="border-b border-hairline bg-white">
         <div className="mx-auto flex h-16 max-w-2xl items-center justify-between px-5">
-          <Link to="/" className="flex items-center gap-2.5"><img src="/app-icon.png" alt="RONDA" className="h-9 w-9 rounded-xl" /><span className="font-bold text-charcoal">RONDA</span></Link>
+          <Link to="/" className="flex items-center gap-2.5">
+            <img src="/app-icon.png" alt="RONDA" className="h-9 w-9 rounded-xl" />
+            <span className="font-bold text-charcoal">RONDA</span>
+          </Link>
           <Link to="/masuk" className="text-sm text-warmgray hover:text-emerald">Sudah punya akun?</Link>
         </div>
       </header>
 
       <div className="mx-auto max-w-2xl px-5 py-8">
-        <Link to="/" className="mb-5 inline-flex items-center gap-1.5 text-sm text-warmgray hover:text-emerald"><ArrowLeft size={16} /> Beranda</Link>
+        <Link to="/" className="mb-5 inline-flex items-center gap-1.5 text-sm text-warmgray hover:text-emerald">
+          <ArrowLeft size={16} /> Beranda
+        </Link>
         <div className="rounded-2xl border border-hairline bg-white p-6 sm:p-8">
-          <Stepper step={step} labels={["Persetujuan", "Identitas", "Verifikasi KK", "Selesai"]} />
+          <Stepper step={step} labels={["Kode Undangan & Data", "Verifikasi OTP", "Menunggu RT"]} />
 
           {step === 0 && (
-            <div className="fade-up">
-              <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-2xl bg-emerald-soft text-emerald"><ShieldCheck /></div>
-              <h1 className="text-xl font-bold text-charcoal">Persetujuan Pemrosesan Data (UU PDP)</h1>
-              <p className="mt-1 text-sm text-warmgray">Mohon baca dan setujui sebelum melanjutkan.</p>
-              <ul className="mt-5 space-y-3 text-sm text-charcoal">
-                {[
-                  "NIK & No. KK diproses murni untuk verifikasi demografi internal RT.",
-                  "Seluruh data pribadi disamarkan (masking) dan dilindungi enkripsi.",
-                  "Komitmen penggunaan fasilitas digital secara bertanggung jawab.",
-                ].map((t) => (
-                  <li key={t} className="flex gap-2.5"><CheckCircle2 size={18} className="mt-0.5 shrink-0 text-emerald" /> {t}</li>
-                ))}
-              </ul>
-              <label className="mt-6 flex cursor-pointer items-start gap-3 rounded-xl border border-hairline p-4">
-                <input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} className="mt-0.5 h-5 w-5 accent-emerald" />
-                <span className="text-sm text-charcoal">Saya menyetujui pemrosesan data pribadi saya sesuai ketentuan di atas. Persetujuan ini tercatat dengan stempel waktu pada log audit.</span>
-              </label>
-              <Button className="mt-6 w-full" disabled={!consent} onClick={() => setStep(1)}>Lanjut ke Identitas</Button>
-            </div>
-          )}
-
-          {step === 1 && (
-            <div className="fade-up space-y-4">
-              <h1 className="text-xl font-bold text-charcoal">Identitas Pribadi & Token RT</h1>
-              <Field label="Nama Lengkap (sesuai KTP)" required><TextInput value={form.full_name} onChange={(e) => set("full_name", e.target.value)} placeholder="Nama lengkap" /></Field>
-              <Field label="NIK" required hint="16 digit angka" error={form.nik && !/^\d{16}$/.test(form.nik) ? "NIK harus tepat 16 digit" : undefined}>
-                <TextInput inputMode="numeric" maxLength={16} value={form.nik} onChange={(e) => set("nik", e.target.value.replace(/\D/g, ""))} className="num" placeholder="3374xxxxxxxxxxxx" />
-              </Field>
-              <Field label="Email Aktif" required><TextInput type="email" value={form.email} onChange={(e) => set("email", e.target.value)} placeholder="nama@email.com" /></Field>
-              <Field label="Kata Sandi" required hint="Minimal 15 karakter">
-                <TextInput type="password" value={form.password} onChange={(e) => set("password", e.target.value)} placeholder="••••••••••••••••" />
-                {form.password && (
-                  <div className="mt-2 flex items-center gap-2">
-                    <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-hairline">
-                      <div className={cn("h-full rounded-full transition-all", pwColor === "aman" ? "bg-aman" : pwColor === "waspada" ? "bg-waspada" : "bg-bahaya")} style={{ width: `${Math.min(100, (form.password.length / 15) * 100)}%` }} />
-                    </div>
-                    <Badge tone={pwColor as any}>{pwStrength}</Badge>
-                  </div>
-                )}
-              </Field>
-              <Field label="Token Pendaftaran RT" required hint="Dapatkan dari pengurus RT Anda"><TextInput value={form.token} onChange={(e) => set("token", e.target.value)} className="num" /></Field>
-              <div className="flex gap-3 pt-2">
-                <Button variant="outline" onClick={() => setStep(0)}>Kembali</Button>
-                <Button className="flex-1" disabled={!step1Valid} onClick={() => setStep(2)}>Lanjut ke Verifikasi KK</Button>
-              </div>
-            </div>
-          )}
-
-          {step === 2 && (
-            <div className="fade-up space-y-4">
-              <h1 className="text-xl font-bold text-charcoal">Pelacakan NIK → Kartu Keluarga</h1>
-              <p className="text-sm text-warmgray">Masukkan No. KK; sistem mencocokkan via blind index dan menampilkan anggota keluarga tersamar.</p>
-              <Field label="Nomor Kartu Keluarga" required hint="16 digit angka">
-                <div className="flex gap-2">
-                  <TextInput inputMode="numeric" maxLength={16} value={form.kk} onChange={(e) => { set("kk", e.target.value.replace(/\D/g, "")); setKkPreview(null); }} className="num" placeholder="3374xxxxxxxxxxxx" />
-                  <Button variant="outline" onClick={checkKk} loading={loading}>Cek</Button>
+            <form onSubmit={submitRegister} className="fade-up space-y-4">
+              <div className="flex items-center gap-3">
+                <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-emerald-soft text-emerald">
+                  <ShieldCheck size={22} />
                 </div>
-              </Field>
+                <div>
+                  <h1 className="text-xl font-bold text-charcoal">Pendaftaran & Klaim Akun Warga</h1>
+                  <p className="text-xs text-warmgray">Cukup masukkan kode undangan dari Ketua RT dan data diri Anda — tanpa mengetik NIK atau No. KK.</p>
+                </div>
+              </div>
 
-              {kkPreview && (
-                <div className="scale-in rounded-xl border border-hairline bg-cream p-4">
-                  {kkPreview.found ? (
-                    <>
-                      <div className="flex items-center gap-2 text-sm font-semibold text-emerald"><Users size={16} /> Data KK ditemukan · {kkPreview.gang}</div>
-                      <p className="mt-1 text-xs text-warmgray">Kepala Keluarga: <span className="num">{kkPreview.head_name}</span></p>
-                      <div className="mt-3 space-y-1.5">
-                        {kkPreview.members.map((m: string, i: number) => (
-                          <div key={i} className="num rounded-lg bg-white px-3 py-1.5 text-sm text-charcoal">{m}</div>
-                        ))}
-                      </div>
-                      <p className="mt-3 text-sm font-medium text-charcoal">Apakah data Kartu Keluarga ini sesuai dengan Anda?</p>
-                    </>
-                  ) : (
-                    <p className="text-sm text-waspada">{kkPreview.message}</p>
-                  )}
+              {formErr && (
+                <div role="alert" className="flex items-start gap-2 rounded-xl border border-bahaya/30 bg-bahaya-soft p-3 text-xs font-medium text-[#9a3b2d]">
+                  <AlertTriangle size={15} className="mt-0.5 shrink-0" />
+                  <span>{formErr}</span>
                 </div>
               )}
 
-              <div className="flex gap-3 pt-2">
-                <Button variant="outline" onClick={() => setStep(2 - 1)}>Kembali</Button>
-                <Button className="flex-1" disabled={!/^\d{16}$/.test(form.kk)} loading={loading} onClick={submit}>
-                  {kkPreview?.found ? "Ya, Data KK Sesuai — Daftar" : "Daftar & Tunggu ACC"}
-                </Button>
+              <Field label="Kode Undangan RT" required hint="Dapatkan kode undangan dari Ketua RT">
+                <TextInput
+                  value={form.invite_code}
+                  onChange={(e) => set("invite_code", e.target.value.toUpperCase())}
+                  placeholder="cth: RT-XXXXXXXX"
+                  className="num uppercase tracking-wider"
+                  autoFocus
+                />
+              </Field>
+
+              <Field label="Nama Lengkap" required>
+                <TextInput
+                  value={form.full_name}
+                  onChange={(e) => set("full_name", e.target.value)}
+                  placeholder="Nama lengkap sesuai catatan RT"
+                />
+              </Field>
+
+              <Field label="Tanggal Lahir" required>
+                <TextInput
+                  type="date"
+                  value={form.birth_date}
+                  onChange={(e) => set("birth_date", e.target.value)}
+                />
+              </Field>
+
+              <Field label="Nama Anggota Keluarga" required hint="Nama kepala keluarga atau anggota lain dalam satu KK">
+                <TextInput
+                  value={form.family_member_name}
+                  onChange={(e) => set("family_member_name", e.target.value)}
+                  placeholder="Nama salah satu anggota keluarga di rumah Anda"
+                />
+              </Field>
+
+              <div className="grid gap-4 border-t border-hairline pt-4 sm:grid-cols-2">
+                <Field label="Email (opsional untuk login)" error={!emailValid ? "Format email tidak valid" : undefined}>
+                  <TextInput
+                    type="email"
+                    value={form.email}
+                    onChange={(e) => set("email", e.target.value)}
+                    placeholder="nama@email.com"
+                  />
+                </Field>
+                <Field
+                  label="Kata Sandi (opsional)"
+                  hint="Minimal 15 karakter"
+                  error={!pwValid ? "Kata sandi minimal 15 karakter" : undefined}
+                >
+                  <PasswordInput
+                    value={form.password}
+                    onChange={(e) => set("password", e.target.value)}
+                    autoComplete="new-password"
+                  />
+                  {form.password && (
+                    <div className="mt-2 flex items-center gap-2">
+                      <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-hairline">
+                        <div
+                          className={cn("h-full rounded-full transition-all", pwColor === "aman" ? "bg-aman" : pwColor === "waspada" ? "bg-waspada" : "bg-bahaya")}
+                          style={{ width: `${Math.min(100, (form.password.length / 15) * 100)}%` }}
+                        />
+                      </div>
+                      <Badge tone={pwColor as any}>{pwStrength}</Badge>
+                    </div>
+                  )}
+                </Field>
               </div>
-            </div>
+
+              <div className="rounded-xl bg-emerald-soft p-3 text-xs text-emerald">
+                Kode OTP verifikasi akan dikirim otomatis ke nomor HP yang sudah dicatat oleh pengurus RT.
+              </div>
+
+              <Button type="submit" className="w-full" disabled={!formValid} loading={loading}>
+                Lanjut & Kirim Kode OTP
+              </Button>
+            </form>
           )}
 
-          {step === 3 && (
-            <div className="fade-up text-center">
-              <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-aman-soft text-aman"><CheckCircle2 size={32} /></div>
-              <h1 className="text-xl font-bold text-charcoal">Pendaftaran Berhasil!</h1>
-              <p className="mt-2 text-sm text-warmgray">Akun Anda berstatus <b>Menunggu Persetujuan (ACC)</b> Ketua RT. Silakan masuk untuk memantau status verifikasi.</p>
-              <Button className="mt-6 w-full" onClick={() => nav("/masuk")}>Ke Halaman Masuk</Button>
-            </div>
+          {step === 1 && (
+            <form onSubmit={submitOtp} className="fade-up space-y-4">
+              <div className="flex items-center gap-3">
+                <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-emerald-soft text-emerald">
+                  <KeyRound size={22} />
+                </div>
+                <div>
+                  <h1 className="text-xl font-bold text-charcoal">Verifikasi Kode OTP</h1>
+                  <p className="text-xs text-warmgray">
+                    OTP 6 digit dikirim ke nomor HP tercatat RT (<span className="num font-semibold text-charcoal">{phoneMask}</span>).
+                  </p>
+                </div>
+              </div>
+
+              <div className="flex items-center gap-2 rounded-xl bg-cream px-3 py-2 text-xs text-warmgray">
+                <Clock size={14} className="shrink-0 text-emerald" />
+                <span>Berlaku selama <b>5 menit</b> · maksimal <b>5× percobaan</b> salah.</span>
+              </div>
+
+              {devOtp && (
+                <div className="rounded-xl border border-waspada/30 bg-waspada-soft px-3 py-2 text-xs text-[#8a560d]">
+                  Mode development — Simulasi OTP: <b className="num">{devOtp}</b>
+                </div>
+              )}
+
+              {otpErr && (
+                <div role="alert" className="flex items-start gap-2 rounded-xl border border-bahaya/30 bg-bahaya-soft p-3 text-xs font-medium text-[#9a3b2d]">
+                  <AlertTriangle size={15} className="mt-0.5 shrink-0" />
+                  <span>{otpErr}</span>
+                </div>
+              )}
+
+              <Field label="Kode OTP (6 digit)" required>
+                <TextInput
+                  inputMode="numeric"
+                  maxLength={6}
+                  value={otp}
+                  disabled={otpLocked}
+                  onChange={(e) => {
+                    setOtp(e.target.value.replace(/\D/g, ""));
+                    if (otpErr) setOtpErr(null);
+                  }}
+                  className="num text-center text-xl tracking-[0.5em]"
+                  autoFocus
+                />
+              </Field>
+
+              <div className="flex gap-3 pt-1">
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={() => {
+                    setStep(0);
+                    setOtpErr(null);
+                    setOtpLocked(false);
+                  }}
+                >
+                  <ArrowLeft size={15} /> Kembali
+                </Button>
+                <Button type="submit" className="flex-1" disabled={otp.length !== 6 || otpLocked} loading={loading}>
+                  Verifikasi OTP
+                </Button>
+              </div>
+            </form>
           )}
         </div>
       </div>

@@ -15,7 +15,9 @@
     "build": "vite build",
     "postinstall": "node -e \"process.exit(0)\"",
     "start": "cross-env NODE_ENV=production tsx server/index.ts",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "test": "node tests/run-all.mjs",
+    "test:perf": "node tests/verify-performance.mjs"
   },
   "dependencies": {
     "@tailwindcss/vite": "^4.0.0",

@@ -1,5 +1,5 @@
 import { create } from "zustand";
-import { api, setAccess, getAccess } from "../api/client";
+import { api, setAccess, getAccess, onSessionExpired } from "../api/client";
 
 export interface User {
   id: number;
@@ -12,7 +12,23 @@ export interface User {
   address_block?: string;
   text_size?: string;
   nik_mask?: string;
-  family_id?: number;
+  family_id?: number | null;
+  birth_date?: string | null;
+  match_status?: string | null;
+  reject_reason?: string | null;
+}
+
+function clearLocalDrafts() {
+  try {
+    const keys: string[] = [];
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (k && k.startsWith("rt_draft_")) keys.push(k);
+    }
+    keys.forEach((k) => localStorage.removeItem(k));
+  } catch {
+    /* ignore */
+  }
 }
 
 interface AuthState {
@@ -36,7 +52,6 @@ export const useAuth = create<AuthState>((set) => ({
     set({ textSize: s });
   },
   bootstrap: async () => {
-    // Terapkan ukuran teks tersimpan.
     const ts = (localStorage.getItem("rt_textsize") as any) ?? "normal";
     document.documentElement.classList.toggle("text-besar", ts === "besar");
     try {
@@ -45,7 +60,6 @@ export const useAuth = create<AuthState>((set) => ({
         set({ user, loading: false });
         return;
       }
-      // Coba refresh dari cookie.
       const r = await fetch("/api/auth/refresh", { method: "POST", credentials: "include" });
       if (r.ok) {
         const data = await r.json();
@@ -54,7 +68,7 @@ export const useAuth = create<AuthState>((set) => ({
         return;
       }
     } catch {
-      /* ignore */
+      setAccess(null);
     }
     set({ user: null, loading: false });
   },
@@ -63,8 +77,16 @@ export const useAuth = create<AuthState>((set) => ({
       await api("/auth/logout", { method: "POST" });
     } catch {
       /* ignore */
+    } finally {
+      setAccess(null);
+      clearLocalDrafts();
+      set({ user: null });
     }
-    setAccess(null);
-    set({ user: null });
   },
 }));
+
+// Hubungkan handler sesi berakhir agar auto-logout berjalan otomatis dari klien API.
+onSessionExpired(() => {
+  clearLocalDrafts();
+  useAuth.setState({ user: null });
+});

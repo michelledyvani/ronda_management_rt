@@ -1,0 +1,122 @@
+{
+  "info": {
+    "name": "RONDA — RT Digital REST API",
+    "description": "Koleksi endpoint utama untuk pengujian & dokumentasi REST API RONDA (Express + SQLite).",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:4000/api" },
+    { "key": "accessToken", "value": "" },
+    { "key": "ketuaPin", "value": "135790" }
+  ],
+  "item": [
+    {
+      "name": "1. Publik & Kesehatan",
+      "item": [
+        { "name": "Health Check", "request": { "method": "GET", "url": "{{baseUrl}}/health" } },
+        { "name": "Statistik Publik & Saldo Kas", "request": { "method": "GET", "url": "{{baseUrl}}/public/stats" } },
+        { "name": "Dokumentasi OpenAPI YAML", "request": { "method": "GET", "url": "{{baseUrl}}/openapi.yaml" } }
+      ]
+    },
+    {
+      "name": "2. Autentikasi & Sesi",
+      "item": [
+        {
+          "name": "Login Warga",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/auth/login",
+            "body": { "mode": "raw", "raw": "{\"email\":\"warga@rt.local\",\"password\":\"WargaAktif#2026!\"}" }
+          }
+        },
+        {
+          "name": "Login Ketua RT (Step 1 -> 2FA)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/auth/login",
+            "body": { "mode": "raw", "raw": "{\"email\":\"ketua@rt.local\",\"password\":\"KetuaRT#2026!Aman\"}" }
+          }
+        },
+        {
+          "name": "Logout (Revokasi Sesi)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+            "url": "{{baseUrl}}/auth/logout"
+          }
+        }
+      ]
+    },
+    {
+      "name": "3. SIE & Keuangan",
+      "item": [
+        {
+          "name": "6 KPI Ringkasan Kinerja RT",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+            "url": "{{baseUrl}}/sie/kpis"
+          }
+        },
+        {
+          "name": "Simulator What-If Kas",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{accessToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": "{{baseUrl}}/sie/whatif",
+            "body": { "mode": "raw", "raw": "{\"source\":\"RUTIN\",\"budget\":2000000,\"collectionRate\":0.9}" }
+          }
+        },
+        {
+          "name": "Buku Transaksi Kas",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+            "url": "{{baseUrl}}/dues/cash/ledger"
+          }
+        }
+      ]
+    },
+    {
+      "name": "4. Keamanan, Audit & Lab Kriptografi",
+      "item": [
+        {
+          "name": "Verifikasi Rantai Audit & Kas",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+            "url": "{{baseUrl}}/admin/audit-logs/verify-chain"
+          }
+        },
+        {
+          "name": "Unduh Cadangan Database (PIN)",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{accessToken}}" },
+              { "key": "x-pin", "value": "{{ketuaPin}}" }
+            ],
+            "url": "{{baseUrl}}/admin/backup"
+          }
+        },
+        {
+          "name": "Lab Kriptografi (Klasik vs AES-256-GCM vs Kombinasi)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{accessToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": "{{baseUrl}}/admin/crypto-lab",
+            "body": { "mode": "raw", "raw": "{\"sample_text\":\"Rapat RT 14 hari Minggu jam 19.30\",\"key\":\"RONDA\",\"shift\":5}" }
+          }
+        }
+      ]
+    }
+  ]
+}

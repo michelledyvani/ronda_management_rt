@@ -4,27 +4,27 @@ import {
   Wallet, MessageSquareWarning, QrCode, Mail, ShieldCheck, Clock,
   MapPin, ArrowRight, Users, FileCheck2, Eye, Lock, Sparkles, UserPlus, KeyRound,
 } from "lucide-react";
-import { Button, Badge } from "../components/ui";
+import { Button, Badge, money } from "../components/ui";
 
 const FEATURES = [
-  { icon: <Users />, title: "Data Warga & KK Terverifikasi", desc: "Pendaftaran ber-token dengan pencocokan NIK→KK aman dan identitas tersamar." },
-  { icon: <Wallet />, title: "Iuran & Kas Transparan", desc: "Kas append-only, rincian 4 pos pengeluaran, kuitansi digital ber-QR." },
-  { icon: <MessageSquareWarning />, title: "Aspirasi & Laporan Warga", desc: "Tiket aduan ber-kode unik, pelacakan SLA, papan aspirasi warga." },
-  { icon: <QrCode />, title: "Presensi Kegiatan Ber-QR", desc: "QR dinamis anti-titip-absen, RSVP, dan rekap kehadiran real-time." },
-  { icon: <Mail />, title: "Pengumuman & Surat Resmi", desc: "Surat bernomor otomatis ber-QR validasi, kalender & pengumuman terpadu." },
+  { icon: <Users />, title: "Data Warga & KK Terverifikasi", desc: "Pendaftaran dengan kode undangan, pencocokan data keluarga aman, dan identitas terlindungi." },
+  { icon: <Wallet />, title: "Iuran & Kas Transparan", desc: "Buku kas permanen yang tidak dapat diubah, rincian pos pengeluaran, dan kuitansi digital ber-QR." },
+  { icon: <MessageSquareWarning />, title: "Aspirasi & Laporan Warga", desc: "Tiket aduan berkode unik, pelacakan batas waktu penyelesaian, dan papan aspirasi warga." },
+  { icon: <QrCode />, title: "Presensi Kegiatan Ber-QR", desc: "QR dinamis anti titip presensi, konfirmasi kehadiran, dan rekap kehadiran secara langsung." },
+  { icon: <Mail />, title: "Pengumuman & Surat Resmi", desc: "Surat bernomor otomatis dengan QR keabsahan, kalender, dan pengumuman terpadu." },
 ];
 
 const BENEFITS = [
   { who: "Warga Lingkungan", color: "emerald" as const, items: ["Bayar iuran & lacak status tanpa antre", "Lapor masalah lingkungan dengan bukti foto", "Ajukan surat resmi dari rumah", "Pantau transparansi kas RT kapan saja"] },
-  { who: "Pengurus / Ketua RT", color: "terracotta" as const, items: ["Dashboard KPI RAG & simulasi anggaran", "Verifikasi warga & bukti bayar terpusat", "Buku kas anti-manipulasi (four-eyes)", "Jejak audit digital yang akuntabel"] },
+  { who: "Pengurus / Ketua RT", color: "terracotta" as const, items: ["Dasbor kinerja RT & simulasi anggaran", "Verifikasi warga & bukti bayar terpusat", "Buku kas anti manipulasi dengan persetujuan ganda", "Riwayat aktivitas digital yang akuntabel"] },
 ];
 
 const LAYANAN = ["Surat Pengantar KTP/KK", "Keterangan Domisili", "Keterangan Usaha (SKU)", "SKTM / Rekomendasi Sosial", "Izin Keramaian/Acara", "Pengantar Nikah/Pindah"];
 
 const STEPS = [
-  { icon: <UserPlus />, title: "Daftar ber-token", desc: "Minta token ke pengurus, lalu daftarkan data KK Anda dengan aman." },
-  { icon: <ShieldCheck />, title: "Diverifikasi Ketua RT", desc: "Identitas dicocokkan NIK→KK; data pribadi tetap tersamar." },
-  { icon: <KeyRound />, title: "Akses layanan penuh", desc: "Iuran, aduan, aspirasi, surat, dan presensi langsung di genggaman." },
+  { icon: <UserPlus />, title: "Daftar pakai kode", desc: "Minta kode ke Ketua RT, lalu isi nama, tanggal lahir, dan anggota keluarga." },
+  { icon: <ShieldCheck />, title: "Verifikasi", desc: "Masukkan OTP, lalu tunggu persetujuan Ketua RT." },
+  { icon: <KeyRound />, title: "Mulai gunakan", desc: "Cek iuran, kirim aduan dan aspirasi, ajukan surat, dan presensi kegiatan." },
 ];
 
 function Eyebrow({ children }: { children: React.ReactNode }) {
@@ -39,7 +39,7 @@ const DOT_GRID = "radial-gradient(circle, rgba(23,91,73,0.10) 1px, transparent 1
 
 export default function Landing() {
   const [gallery, setGallery] = useState<any[]>([]);
-  const [stats, setStats] = useState<any>({ kk: 0, events: 0, letters: 0 });
+  const [stats, setStats] = useState<any>({ kk: 0, events: 0, letters: 0, cashTotal: null, activePockets: [] });
   useEffect(() => {
     fetch("/api/public/gallery").then((r) => r.json()).then((d) => setGallery(d.gallery ?? [])).catch(() => {});
     fetch("/api/public/stats").then((r) => r.json()).then(setStats).catch(() => {});
@@ -88,9 +88,9 @@ export default function Landing() {
               </p>
               <div className="mt-7 flex flex-wrap gap-3">
                 <Link to="/daftar"><Button className="px-6 py-3">Daftar sebagai Warga <ArrowRight size={16} /></Button></Link>
-                <Link to="/masuk"><Button variant="outline" className="px-6 py-3">Masuk Pengurus / Warga</Button></Link>
+                <Link to="/masuk"><Button variant="outline" className="px-6 py-3">Masuk</Button></Link>
               </div>
-              <div className="mt-8 flex gap-8">
+              <div className="mt-8 flex flex-wrap gap-8">
                 {[["KK Terdaftar", stats.kk], ["Kegiatan", stats.events], ["Surat Terbit", stats.letters]].map(([l, v]) => (
                   <div key={l as string}>
                     <div className="num text-2xl font-bold text-emerald">{v as number}</div>
@@ -109,13 +109,21 @@ export default function Landing() {
                 <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-emerald to-emerald-hover p-5 text-white">
                   <div className="pointer-events-none absolute -right-6 -top-6 h-24 w-24 rounded-full bg-white/10" />
                   <div className="text-xs opacity-80">Saldo Kas Lingkungan</div>
-                  <div className="num mt-1 text-3xl font-bold">Rp 38.7 jt</div>
+                  <div className="num mt-1 text-2xl font-bold sm:text-3xl">
+                    {typeof stats.cashTotal === "number" ? money(stats.cashTotal) : "Memuat..."}
+                  </div>
                 </div>
                 <div className="mt-4 grid grid-cols-2 gap-3">
-                  {[["Pembangunan", "bahaya"], ["Kebersihan", "aman"], ["Keamanan", "waspada"], ["Kegiatan", "aman"]].map(([p, t]) => (
+                  {(stats.activePockets?.length
+                    ? stats.activePockets.map((p: any) => [
+                        p.name,
+                        p.kind === "DARURAT" ? "bahaya" : p.kind === "KHUSUS" ? "waspada" : "aman",
+                      ])
+                    : [["Kas Operasional", "aman"], ["Dana Darurat", "bahaya"], ["Program Khusus", "waspada"], ["Sosial Warga", "aman"]]
+                  ).map(([p, t]: any) => (
                     <div key={p} className="rounded-xl border border-hairline p-3 transition hover:border-emerald/40 hover:shadow-sm">
-                      <div className="text-xs text-warmgray">{p}</div>
-                      <Badge tone={t as any}>pos aktif</Badge>
+                      <div className="truncate text-xs text-warmgray">{p}</div>
+                      <Badge tone={t as any}>kantong aktif</Badge>
                     </div>
                   ))}
                 </div>
@@ -141,8 +149,8 @@ export default function Landing() {
           <div className="relative flex flex-col justify-center overflow-hidden rounded-2xl bg-gradient-to-br from-emerald to-emerald-hover p-6 text-white">
             <div className="pointer-events-none absolute -right-8 -bottom-8 h-28 w-28 rounded-full bg-white/10" />
             <ShieldCheck className="mb-3" />
-            <h3 className="font-semibold">Keamanan Berstandar UU PDP</h3>
-            <p className="mt-1.5 text-sm opacity-90">Enkripsi AES-256-GCM, blind index, dan log audit berantai SHA-256.</p>
+            <h3 className="font-semibold">Data Warga Terlindungi</h3>
+            <p className="mt-1.5 text-sm opacity-90">Data penting dienkripsi, akses dibatasi sesuai peran, dan aktivitas penting tercatat. Dirancang mengacu pada UU PDP.</p>
           </div>
         </div>
       </section>

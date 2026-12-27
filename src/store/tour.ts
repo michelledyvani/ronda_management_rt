@@ -3,13 +3,13 @@ import { create } from "zustand";
 export interface TourStep { path: string; title: string; body: string; }
 
 export const TOUR_STEPS: TourStep[] = [
-  { path: "/app", title: "Beranda", body: "Pusat aksi Anda: ringkasan tagihan, KPI kepatuhan pribadi, agenda terdekat, dan aksi cepat. Saat ini masih kosong karena akun belum disetujui." },
-  { path: "/app/kas", title: "Kas & Iuran", body: "Lihat tagihan per bulan, bayar dengan simulasi kepatuhan, serta pantau transparansi kas RT (saldo, transaksi, dan tren pemasukan vs pengeluaran)." },
-  { path: "/app/layanan", title: "Layanan Warga", body: "Kirim keluhan/laporan ber-kode tiket & lacak SLA-nya, usulkan aspirasi, dan ajukan surat resmi. Semua formulir bertahap dengan draft otomatis." },
-  { path: "/app/kegiatan", title: "Kegiatan & Presensi", body: "Konfirmasi kehadiran (RSVP) dan scan QR presensi dinamis saat acara berlangsung — anti titip absen." },
+  { path: "/app", title: "Beranda", body: "Pusat aksi Anda: ringkasan tagihan, ringkasan kepatuhan pribadi, agenda terdekat, dan aksi cepat." },
+  { path: "/app/kas", title: "Kas & Iuran", body: "Lihat tagihan per bulan, bayar iuran, serta pantau transparansi kas RT (saldo, transaksi, serta tren pemasukan dan pengeluaran)." },
+  { path: "/app/layanan", title: "Layanan Warga", body: "Kirim aduan ber-kode tiket dan lacak batas waktu penanganannya, usulkan aspirasi, dan ajukan surat resmi. Semua formulir dilengkapi draf otomatis." },
+  { path: "/app/kegiatan", title: "Kegiatan & Presensi", body: "Konfirmasi kehadiran dan pindai QR presensi dinamis saat acara berlangsung." },
   { path: "/app/kalender", title: "Kalender Terpadu", body: "Semua agenda kegiatan dan jatuh tempo iuran dalam tampilan kalender bulanan maupun daftar." },
-  { path: "/app/notulen", title: "Arsip Notulen", body: "Telusuri notulen rapat resmi yang sudah final & terkunci, lengkap dengan checksum keaslian." },
-  { path: "/app/profil", title: "Profil & Keamanan", body: "Kelola data diri, ukuran teks ramah lansia, buka NIK tersamar 60 detik, dan pantau sesi perangkat aktif." },
+  { path: "/app/notulen", title: "Arsip Notulen", body: "Telusuri notulen rapat resmi yang sudah final dan terkunci, lengkap dengan kode verifikasi keaslian." },
+  { path: "/app/profil", title: "Profil & Keluarga", body: "Lihat data diri, daftar anggota keluarga, atur ukuran teks ramah lansia, ubah kata sandi dengan OTP, dan pantau sesi perangkat aktif." },
 ];
 
 interface TourState {

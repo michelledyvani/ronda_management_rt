@@ -53,5 +53,13 @@ export function useDraft<T extends object>(
 
 export function draftTime(ts: number | null) {
   if (!ts) return "";
-  return new Date(ts).toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" });
+  const d = new Date(ts);
+  const datePart = d.toLocaleDateString("id-ID", {
+    weekday: "long",
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+  });
+  const timePart = d.toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" });
+  return `${datePart} · ${timePart} WIB`;
 }

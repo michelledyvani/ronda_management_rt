@@ -9,7 +9,7 @@ import { useAuth } from "../store/auth";
 import { useTour } from "../store/tour";
 import { Tour } from "./Tour";
 import { api } from "../api/client";
-import { cn, Badge, Button } from "./ui";
+import { cn, Badge, Button, ConfirmModal } from "./ui";
 import { toast } from "../store/toast";
 import { useIdleLogout } from "../lib/useIdleLogout";
 
@@ -20,15 +20,18 @@ const WARGA_NAV: NavItem[] = [
   { to: "/app/kas", label: "Kas & Iuran", icon: <Wallet size={20} /> },
   { to: "/app/layanan", label: "Layanan", icon: <FileText size={20} /> },
   { to: "/app/kegiatan", label: "Kegiatan", icon: <CalendarDays size={20} /> },
-  { to: "/app/profil", label: "Profil", icon: <Settings size={20} /> },
 ];
 const WARGA_EXTRA: NavItem[] = [
   { to: "/app/kalender", label: "Kalender Terpadu", icon: <CalendarDays size={20} /> },
-  { to: "/app/profil", label: "Data Keluarga (KK)", icon: <Users size={20} /> },
+  { to: "/app/profil", label: "Profil", icon: <Settings size={20} /> },
+];
+const WARGA_BOTTOM_NAV: NavItem[] = [
+  ...WARGA_NAV,
+  { to: "/app/profil", label: "Profil", icon: <Settings size={20} /> },
 ];
 
 const KETUA_NAV: NavItem[] = [
-  { to: "/rt", label: "Dashboard", icon: <LayoutDashboard size={20} /> },
+  { to: "/rt", label: "Beranda", icon: <LayoutDashboard size={20} /> },
   { to: "/rt/warga", label: "Verifikasi Warga", icon: <Users size={20} /> },
   { to: "/rt/iuran", label: "Kas & Iuran", icon: <Wallet size={20} /> },
   { to: "/rt/layanan", label: "Tindak Lanjut", icon: <ClipboardList size={20} /> },
@@ -38,7 +41,7 @@ const KETUA_EXTRA: NavItem[] = [
   { to: "/rt/kalender", label: "Kalender", icon: <CalendarDays size={20} /> },
   { to: "/rt/token", label: "Token Pendaftaran", icon: <Ticket size={20} /> },
   { to: "/rt/kas", label: "Buku Kas & Audit", icon: <Receipt size={20} /> },
-  { to: "/rt/audit", label: "Log Audit & Keamanan", icon: <ShieldCheck size={20} /> },
+  { to: "/rt/audit", label: "Riwayat Aktivitas", icon: <ShieldCheck size={20} /> },
   { to: "/rt/profil", label: "Pengaturan", icon: <Settings size={20} /> },
 ];
 
@@ -48,16 +51,18 @@ export function Layout() {
   const [mobileMenu, setMobileMenu] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [notifOpen, setNotifOpen] = useState(false);
+  const [confirmLogout, setConfirmLogout] = useState(false);
   const isKetua = user?.role === "ketua";
 
   // Auto-logout 15 menit idle (berlaku untuk warga & ketua).
   useIdleLogout(15, async () => {
     await logout();
     toast.error("Sesi berakhir otomatis setelah 15 menit tidak aktif, demi keamanan akun Anda.");
-    navigate("/masuk");
+    navigate("/masuk", { replace: true });
   });
   const primary = isKetua ? KETUA_NAV : WARGA_NAV;
   const extra = isKetua ? KETUA_EXTRA : WARGA_EXTRA;
+  const bottomNav = isKetua ? KETUA_NAV : WARGA_BOTTOM_NAV;
   const home = isKetua ? "/rt" : "/app";
 
   useEffect(() => {
@@ -91,6 +96,12 @@ export function Layout() {
 
   return (
     <div className="min-h-screen bg-cream">
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-[70] focus:rounded-xl focus:bg-emerald focus:px-4 focus:py-2.5 focus:text-sm focus:font-semibold focus:text-white focus:shadow-lg"
+      >
+        Lewati ke konten utama
+      </a>
       {/* Sidebar desktop */}
       <aside className="fixed inset-y-0 left-0 z-30 hidden w-64 flex-col border-r border-hairline bg-white px-4 py-5 lg:flex">
         <Brand />
@@ -99,21 +110,28 @@ export function Layout() {
           <div className="my-3 h-px bg-hairline" />
           {extra.map((i) => <SideLink key={i.to} item={i} />)}
         </nav>
-        <UserChip onLogout={() => { logout(); navigate("/"); }} />
+        <UserChip onLogout={() => setConfirmLogout(true)} />
       </aside>
 
       {/* Mobile drawer */}
       {mobileMenu && (
         <div className="fixed inset-0 z-40 bg-charcoal/40 lg:hidden" onClick={() => setMobileMenu(false)}>
-          <div className="h-full w-72 bg-white p-4" onClick={(e) => e.stopPropagation()}>
+          <div className="flex h-full w-72 flex-col overflow-y-auto bg-white p-4" onClick={(e) => e.stopPropagation()}>
             <div className="flex items-center justify-between">
               <Brand />
-              <button onClick={() => setMobileMenu(false)} aria-label="Tutup menu" className="p-1 text-warmgray"><X size={20} /></button>
+              <button
+                type="button"
+                onClick={() => setMobileMenu(false)}
+                aria-label="Tutup menu"
+                className="flex min-h-[40px] min-w-[40px] items-center justify-center rounded-xl text-warmgray hover:bg-cream"
+              >
+                <X size={20} />
+              </button>
             </div>
-            <nav className="mt-6 flex flex-col gap-1">
+            <nav className="mt-6 flex flex-1 flex-col gap-1">
               {[...primary, ...extra].map((i) => <SideLink key={i.to} item={i} />)}
             </nav>
-            <div className="mt-4"><UserChip onLogout={() => { logout(); navigate("/"); }} /></div>
+            <div className="mt-4 pt-2"><UserChip onLogout={() => { setMobileMenu(false); setConfirmLogout(true); }} /></div>
           </div>
         </div>
       )}
@@ -122,26 +140,38 @@ export function Layout() {
       <div className="lg:pl-64">
         {/* Header */}
         <header className="sticky top-0 z-20 border-b border-hairline bg-cream/80 backdrop-blur-md">
-          <div className="flex h-16 items-center gap-3 px-4 sm:px-6">
-            <button aria-label="Buka menu" className="rounded-lg p-2 text-warmgray hover:bg-white lg:hidden" onClick={() => setMobileMenu(true)}>
+          <div className="flex h-16 items-center gap-2 px-4 sm:gap-3 sm:px-6">
+            <button
+              type="button"
+              aria-label="Buka menu"
+              className="flex min-h-[42px] min-w-[42px] items-center justify-center rounded-xl text-warmgray hover:bg-white lg:hidden"
+              onClick={() => setMobileMenu(true)}
+            >
               <Menu size={20} />
             </button>
             {isKetua ? (
               <button
+                type="button"
                 onClick={() => setSearchOpen(true)}
-                className="hidden flex-1 items-center gap-2 rounded-xl border border-hairline bg-white px-3.5 py-2 text-sm text-warmgray hover:border-emerald/40 sm:flex"
+                aria-label="Cari warga, aduan, surat, atau kegiatan"
+                className="flex flex-1 items-center gap-2 rounded-xl border border-hairline bg-white px-3 py-2 text-xs text-warmgray hover:border-emerald/40 sm:px-3.5 sm:text-sm"
               >
-                <Search size={16} /> Cari warga, tiket, surat, agenda...
-                <kbd className="ml-auto rounded bg-cream px-1.5 py-0.5 text-[10px] num">Ctrl K</kbd>
+                <Search size={16} className="shrink-0" />
+                <span className="truncate">Cari warga, aduan, surat, kegiatan...</span>
+                <kbd className="ml-auto hidden rounded bg-cream px-1.5 py-0.5 text-[10px] num sm:inline">Ctrl K</kbd>
               </button>
             ) : (
               <div className="flex-1 font-semibold text-charcoal sm:text-lg">Portal Warga RT</div>
             )}
             <button
+              type="button"
               onClick={() => setTextSize(textSize === "normal" ? "besar" : "normal")}
               title="Ukuran teks"
               aria-label={textSize === "besar" ? "Ubah ke ukuran teks normal" : "Perbesar ukuran teks"}
-              className={cn("rounded-lg border border-hairline p-2 hover:bg-white", textSize === "besar" && "bg-emerald-soft text-emerald")}
+              className={cn(
+                "flex min-h-[42px] min-w-[42px] items-center justify-center rounded-xl border border-hairline hover:bg-white",
+                textSize === "besar" && "bg-emerald-soft text-emerald",
+              )}
             >
               <Type size={18} />
             </button>
@@ -150,31 +180,67 @@ export function Layout() {
         </header>
 
         {!isKetua && user?.status !== "ACTIVE" && <PreviewBanner />}
-        <main className="mx-auto max-w-6xl px-4 pb-24 pt-5 sm:px-6 lg:pb-10">
+        <main id="main-content" tabIndex={-1} className="mx-auto max-w-6xl px-4 pb-24 pt-5 focus:outline-none sm:px-6 lg:pb-10">
           <Outlet />
         </main>
       </div>
 
       {/* Bottom nav mobile */}
-      <nav className="fixed inset-x-0 bottom-0 z-30 flex border-t border-hairline bg-white lg:hidden">
-        {primary.map((i) => (
+      <nav
+        aria-label="Navigasi bawah"
+        className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-5 border-t border-hairline bg-white px-1 pt-1.5 pb-[max(0.5rem,env(safe-area-inset-bottom))] shadow-[0_-1px_6px_rgba(28,33,30,0.05)] lg:hidden"
+      >
+        {bottomNav.map((i) => (
           <NavLink
             key={i.to}
             to={i.to}
             end={i.to === home}
             className={({ isActive }) =>
-              cn("flex flex-1 flex-col items-center gap-0.5 py-2.5 text-[10px] font-medium", isActive ? "text-emerald" : "text-warmgray")
+              cn(
+                "press flex min-w-0 flex-col items-center justify-start gap-1 rounded-xl px-1 py-1.5 text-center transition-colors",
+                isActive ? "text-emerald" : "text-warmgray hover:text-charcoal",
+              )
             }
-            style={{ minHeight: 48 }}
           >
-            {i.icon}
-            {i.label}
+            {({ isActive }) => (
+              <>
+                <span
+                  className={cn(
+                    "flex h-7 w-11 shrink-0 items-center justify-center rounded-full transition-colors",
+                    isActive && "bg-emerald-soft",
+                  )}
+                >
+                  {i.icon}
+                </span>
+                <span
+                  className={cn(
+                    "w-full text-center text-[10px] leading-[1.2] break-words [text-wrap:balance]",
+                    isActive ? "font-semibold" : "font-medium",
+                  )}
+                >
+                  {i.label}
+                </span>
+              </>
+            )}
           </NavLink>
         ))}
       </nav>
 
       {isKetua && <GlobalSearch open={searchOpen} onClose={() => setSearchOpen(false)} />}
       {!isKetua && <Tour />}
+      <ConfirmModal
+        open={confirmLogout}
+        onClose={() => setConfirmLogout(false)}
+        onConfirm={async () => {
+          setConfirmLogout(false);
+          await logout();
+          navigate("/masuk", { replace: true });
+        }}
+        title="Keluar dari Akun"
+        message="Apakah Anda yakin ingin keluar dari portal RT? Anda perlu masuk kembali untuk mengakses data."
+        confirmText="Ya, Keluar"
+        cancelText="Batal"
+      />
     </div>
   );
 }
@@ -216,7 +282,13 @@ function UserChip({ onLogout }: { onLogout: () => void }) {
         <div className="truncate text-sm font-semibold text-charcoal">{user?.nickname ?? user?.full_name}</div>
         <div className="truncate text-[11px] capitalize text-warmgray">{user?.role === "ketua" ? "Ketua RT" : "Warga"}</div>
       </div>
-      <button onClick={onLogout} title="Keluar" aria-label="Keluar / logout" className="rounded-lg p-1.5 text-warmgray hover:bg-cream hover:text-terracotta">
+      <button
+        type="button"
+        onClick={onLogout}
+        title="Keluar"
+        aria-label="Keluar dari akun"
+        className="flex min-h-[40px] min-w-[40px] items-center justify-center rounded-xl text-warmgray hover:bg-cream hover:text-terracotta"
+      >
         <LogOut size={18} />
       </button>
     </div>
