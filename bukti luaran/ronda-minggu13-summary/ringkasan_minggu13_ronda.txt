@@ -1,0 +1,39 @@
+================================================================================
+RINGKASAN 1 HALAMAN MINGGU 13 — PROYEK RONDA (RT 14 RW 13 SIDOTOPO WETAN)
+================================================================================
+
+1. PAKET DESIGN HANDOFF (figma-prompts/00-10 + 96 SCREENSHOT ACUAN)
+   Sinkronisasi akhir Design System Civic Clarity v1 (Minggu 9) untuk Laptop
+   1440x900 px dan Mobile 390x844 px (total 11 prompt + INVENTARIS.md + 96 PNG):
+   - 00-design-system.md                         : Token warna, tipografi, 14 komponen, & varian 2 ukuran.
+   - 01-publik-dan-autentikasi.md                : Landing, Login 1 portal, Daftar token, Pending, & QR surat.
+   - 02-warga-beranda-kalender-notulen.md        : Beranda Warga, Ringkasan Saya, Kalender, & Notulen.
+   - 03-warga-kas-dan-iuran.md                   : Tagihan iuran warga, unggah bukti bayar, & transparansi kas.
+   - 04-warga-layanan.md                         : Aduan (anonim), kotak aspirasi, & pengajuan surat QR.
+   - 05-warga-kegiatan-dan-profil.md             : Kegiatan/QR presensi, profil KK tersamar, & Mode Teks Besar.
+   - 06-ketua-beranda-dan-verifikasi-warga.md    : Dashboard 5 tugas + 6 KPI RAG & verifikasi pendaftar baru.
+   - 07-ketua-iuran-dan-buku-kas.md              : Verifikasi iuran, kantong kas aktif, rekap mutasi, & analisis.
+   - 08-ketua-tindak-lanjut-layanan.md           : Tindak lanjut aduan anonim, aspirasi, & penerbitan surat QR.
+   - 09-ketua-kegiatan-kalender-audit-pengaturan.md : Form kegiatan 1 hal, kalender, audit hash, & lockdown.
+   - 10-pengecekan-akhir.md                      : Sambungan antar-modul, checklist Maze 2 platform, & asumsi.
+   - INVENTARIS.md                               : Peta lengkap seluruh halaman, modal, state, & 96 screenshot.
+
+2. RINGKASAN ARSITEKTUR BACKEND RONDA
+   - server/db.ts      : Adapter SQLite WebAssembly (sql.js, tanpa native build),
+                         PRAGMA foreign_keys = ON, simpan atomik (.tmp -> rename),
+                         33 tabel inti (+1 tabel tambahan skema = 34 CREATE TABLE).
+   - server/seed.ts    : Seeder sintetis deterministik memakai PRNG mulberry32
+                         (seed 20260101): 1 RT = 120 KK (Gang A-D), histori 12 bulan
+                         Jan-Des 2026 agar KPI, grafik, drilldown & What-If konsisten.
+   - 8 Router Express + Validasi Zod (server/routes/):
+                         auth.ts, residents.ts, dues.ts, services.ts, events.ts,
+                         admin.ts, sie.ts, dan common.ts.
+   - Dokumentasi & Uji : docs/openapi.yaml (live di /api/docs & /api/openapi.yaml)
+                         dan postman/collections/rt-digital.postman_collection.json.
+
+3. TEMPLATE POST-DEPLOYMENT CHECK / SMOKE TEST URL VERCEL (ASYNC 17)
+   Tersedia 8 skenario verifikasi pasca-deploy pada smoke_test_post_deploy_vercel_async17.csv:
+   (1) HTTPS & HTTP 200, (2) Navigasi 3 halaman, (3) Refresh F5 SPA vercel.json,
+   (4) Loading & Error state, (5) Form & diskon 10%, (6) Responsif 390/1440 px,
+   (7) Console/Network bebas error, dan (8) Zero secret di klien & Git.
+================================================================================

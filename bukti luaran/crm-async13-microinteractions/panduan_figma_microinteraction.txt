@@ -1,0 +1,24 @@
+================================================================================
+PANDUAN CEPAT ANIMASI & MICRO-INTERACTION DI FIGMA — ASYNC 13 (NUSACRM / RONDA)
+================================================================================
+
+1. HOVER TOMBOL (Interactive Component Set: Button/Primary)
+   - Buat 2 varian: State=Default (#1D4ED8) dan State=Hover (#1E40AF + drop shadow).
+   - Masuk tab Prototype -> tarik panah dari Default ke Hover.
+   - Pengaturan: Trigger = While hovering | Action = Change to (Hover) | Animation = Smart animate | Easing = Ease out | Duration = 150 ms.
+
+2. TOGGLE TAB / FILTER STATUS (Interactive Component Set: FilterChips)
+   - Buat 2 varian/lebih dengan nama layer indikator sama persis (mis. Active_Pill).
+   - Tarik panah dari tab tidak aktif ke varian tab aktif yang sesuai.
+   - Pengaturan: Trigger = On tap | Action = Change to | Animation = Smart animate | Easing = Ease out | Duration = 200 ms.
+
+3. BUKA-TUTUP MODAL OVERLAY (Dashboard -> Modal Detail Tiket)
+   - Siapkan frame Modal terpisah (lebar 520 px Desktop / 390 px Mobile Bottom Drawer).
+   - Dari tombol "+ Tambah Tiket" / "Detail": Trigger = On tap | Action = Open overlay (Position: Center / Bottom, centang "Close when clicking outside", Background dim Black 45%) | Animation = Dissolve (Desktop) / Move in Up (Mobile) | Easing = Ease out | Duration = 220 ms.
+   - Dari tombol "X" & "Batal" di dalam modal: Trigger = On tap | Action = Close overlay (180 ms).
+
+4. TRANSISI PINDAH HALAMAN MEMAKAI SMART ANIMATE (Dashboard -> Detail Tiket)
+   - Pastikan nama layer elemen yang ingin bertransformasi SAMA PERSIS di kedua frame (mis. Card_CRM1042, Badge_Proses, Topbar).
+   - Tarik panah dari baris/kartu tiket menuju frame Detail Tiket.
+   - Pengaturan: Trigger = On tap | Action = Navigate to | Animation = Smart animate | Easing = Ease in and out | Duration = 280 ms.
+   - Tombol "<- Kembali": Trigger = On tap | Action = Back | Smart animate 250 ms.

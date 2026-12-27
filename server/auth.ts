@@ -11,7 +11,7 @@ export interface AccessClaims {
 }
 
 export function hashPassword(pw: string): string {
-  return bcrypt.hashSync(pw, 10);
+  return bcrypt.hashSync(pw, 12);
 }
 export function checkPassword(pw: string, hash: string): boolean {
   return bcrypt.compareSync(pw, hash);

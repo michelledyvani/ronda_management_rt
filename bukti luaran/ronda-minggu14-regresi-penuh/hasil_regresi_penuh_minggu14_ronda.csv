@@ -1,0 +1,12 @@
+Jenis Uji,Suite / Endpoint,Cakupan Verifikasi Utama,Hasil Terverifikasi,Catatan Baseline vs Re-Run Live
+Regresi API & Alur,1. tests/verify-invite-flow.mjs,Alur pendaftaran warga via token undangan & verifikasi Ketua RT,LULUS (Exit 0),Bagian dari 6/6 suite npm test (isolated tmpdir)
+Regresi API & Alur,2. tests/verify-unified-login.mjs,1 Portal login (/masuk) warga & pengurus + 2FA + refresh/logout,LULUS (Exit 0),Bagian dari 6/6 suite npm test
+Regresi API & Alur,3. tests/verify-warga-dashboard.mjs,Beranda warga, scorecard wargaMetrics.ts, kas, & notifikasi,LULUS (Exit 0),Bagian dari 6/6 suite npm test
+Regresi API & Alur,4. tests/verify-layanan-surat.mjs,Aduan anonim, aspirasi, surat QR & verifikasi publik,LULUS (Exit 0),Bagian dari 6/6 suite npm test
+Regresi API & Alur,5. tests/verify-ketua-platform.mjs,Dashboard KPI, pusat aksi, kas berantai, kegiatan & pengumuman,LULUS (Exit 0),Bagian dari 6/6 suite npm test
+Regresi Keamanan,6. tests/verify-security.mjs,20 skenario keamanan 3A (isolasi rt_code, Lab Kripto, backup PIN, rate limit 429, CSRF, UU PDP),LULUS (20/20),0 gagal; RESEND_API_KEY prod tetap dicatat [BELUM ADA]
+Uji Performa,GET /api/health (n=30),Health check server & ketersediaan proses Express,0% error · p95=4.60 ms (479.1 req/s),Lulus ambang <500 ms (baseline logbook p95 maks 15.75 ms)
+Uji Performa,GET /api/public/stats (n=25),Statistik publik transparansi RT dari SQLite,0% error · p95=11.16 ms (133.1 req/s),Lulus ambang <500 ms
+Uji Performa,GET /api/me/home (n=20),Ringkasan beranda warga terautentikasi JWT,0% error · p95=8.08 ms (177.9 req/s),Lulus ambang <500 ms
+Uji Performa,GET /api/sie/kpis (n=20),Agregasi 6 KPI RAG Ketua RT langsung dari SQLite,0% error · p95=44.17 ms (44.0 req/s),Lulus ambang <500 ms (beban mesin lokal saat re-run)
+Build Produksi,npm run build & typecheck,Kompilasi TypeScript + Vite SPA React 19,0 error TypeScript & Vite,Baseline M14: 2.097 modul (11.41 dtk); Re-run terbaru: 2.098 modul

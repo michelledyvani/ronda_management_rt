@@ -4,7 +4,8 @@ import { z } from "zod";
 import { db } from "../db.ts";
 import { hashPassword, checkPassword, verifyRefresh } from "../auth.ts";
 import { sha256 } from "../crypto.ts";
-import { IS_PROD } from "../env.ts";
+import { ENV, IS_PROD } from "../env.ts";
+import { sendOtpEmail } from "../mailer.ts";
 import { appendAudit } from "../chain.ts";
 import { authenticate, requireActive, requireWarga, type AuthedRequest } from "../middleware.ts";
 
@@ -450,7 +451,7 @@ meRouter.patch("/profile", (req: AuthedRequest, res) => {
 });
 
 /** Langkah 1 ganti kata sandi (keamanan ekstra): kirim OTP 6 digit ber-hash (berlaku 5 menit, maks 5x salah). */
-meRouter.post("/password/request-otp", requireActive, (req: AuthedRequest, res) => {
+meRouter.post("/password/request-otp", requireActive, async (req: AuthedRequest, res) => {
   const me = db.prepare("SELECT id, email, wa FROM residents WHERE id=?").get(req.user!.uid) as any;
   if (!me) return res.status(404).json({ error: "Akun tidak ditemukan" });
   // Hanguskan OTP ganti sandi sebelumnya yang belum terpakai.
@@ -461,6 +462,7 @@ meRouter.post("/password/request-otp", requireActive, (req: AuthedRequest, res) 
     "INSERT INTO otp_codes (user_id, code_hash, purpose, expires_at, used, attempts, target_phone) VALUES (?,?,?,?,0,0,?)",
   ).run(me.id, sha256(code), "CHANGE_PASSWORD", expiresAt, me.wa ?? null);
   appendAudit(String(me.id), "PASSWORD_CHANGE_OTP", `resident#${me.id}`, "SENT");
+  await sendOtpEmail({ to: me.email, code, purpose: "CHANGE_PASSWORD" });
 
   if (!IS_PROD) {
     console.log(`[DEV OTP GANTI SANDI] user=${me.email} otp=${code} (berlaku 5 menit)`);
@@ -470,7 +472,7 @@ meRouter.post("/password/request-otp", requireActive, (req: AuthedRequest, res) 
     expiresInSeconds: 300,
     message: "Kode OTP 6 digit telah dikirim untuk memverifikasi perubahan kata sandi Anda.",
   };
-  if (!IS_PROD) resp.otp_dev = code;
+  if (!IS_PROD && !ENV.RESEND_API_KEY) resp.otp_dev = code;
   res.json(resp);
 });
 

@@ -1,0 +1,15 @@
+{
+  "name": "kopikita-async9-express",
+  "version": "1.0.0",
+  "description": "Latihan Individu Async 9 Express.js — Routes, Controllers, Validasi Input & Error Handling 400/404/500 (KopiKita)",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "author": "Michelle Evelyn Dyvani",
+  "license": "MIT",
+  "dependencies": {
+    "cors": "^2.8.5",
+    "express": "^4.21.2"
+  }
+}

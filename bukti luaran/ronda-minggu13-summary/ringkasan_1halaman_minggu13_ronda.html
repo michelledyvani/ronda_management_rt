@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Ringkasan 1 Halaman Minggu 13 — Proyek RONDA</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: "Segoe UI", "Poppins", system-ui, sans-serif;
+    background: #eef2f0; color: #1c211e; padding: 18px 22px;
+  }
+  .page {
+    max-width: 1676px; margin: 0 auto; background: #faf8f5;
+    border: 1.5px solid #d5deda; border-radius: 18px; overflow: hidden;
+    box-shadow: 0 10px 30px rgba(15,23,42,0.08);
+  }
+  .banner {
+    background: linear-gradient(135deg, #114638 0%, #175b49 100%); color: #fff;
+    padding: 16px 24px; display: flex; justify-content: space-between; align-items: center; gap: 16px;
+  }
+  .banner h1 { font-size: 20px; font-weight: 800; }
+  .banner p { font-size: 12.2px; color: #d5ece3; margin-top: 2px; }
+  .pills { display: flex; gap: 8px; flex-wrap: wrap; }
+  .pill { background: rgba(255,255,255,0.16); border: 1px solid rgba(255,255,255,0.28); border-radius: 999px; padding: 5px 12px; font-size: 11.2px; font-weight: 700; }
+
+  .content { padding: 16px 20px 18px; display: grid; grid-template-columns: 1.05fr 0.95fr; gap: 16px; }
+  .col { display: flex; flex-direction: column; gap: 14px; }
+  .card {
+    background: #fff; border: 1px solid #e6e2dc; border-radius: 14px; padding: 13px 15px;
+    box-shadow: 0 2px 8px rgba(15,23,42,0.04);
+  }
+  .ct {
+    font-size: 13.5px; font-weight: 800; color: #175b49; margin-bottom: 9px;
+    padding-bottom: 6px; border-bottom: 1.5px solid #ebf4f0;
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .ct span { font-size: 10.5px; background: #ebf4f0; color: #175b49; padding: 2px 9px; border-radius: 999px; }
+
+  table { width: 100%; border-collapse: collapse; font-size: 11px; }
+  th { background: #175b49; color: #fff; text-align: left; padding: 6px 8px; font-weight: 700; }
+  td { padding: 5.5px 8px; border-bottom: 1px solid #f0ece6; line-height: 1.35; vertical-align: top; }
+  tr:nth-child(even) td { background: #faf8f5; }
+  code { font-family: "Cascadia Code", Consolas, monospace; font-size: 10.3px; background: #f3f0ea; padding: 1px 5px; border-radius: 4px; color: #114638; }
+
+  .arch-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
+  .abox { background: #faf8f5; border: 1px solid #e6e2dc; border-left: 4px solid #175b49; border-radius: 10px; padding: 9px 11px; font-size: 11.2px; line-height: 1.4; }
+  .abox h3 { font-size: 11.8px; font-weight: 800; color: #1c211e; margin-bottom: 3px; }
+  .rchips { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }
+  .rc { background: #ebf4f0; color: #175b49; border: 1px solid #cce3da; border-radius: 5px; padding: 1.5px 6px; font-family: "Cascadia Code", Consolas, monospace; font-size: 10px; font-weight: 700; }
+  .st-b { background: #fef3c7; color: #92400e; padding: 1.5px 7px; border-radius: 99px; font-size: 9.8px; font-weight: 800; display: inline-block; }
+
+  .foot {
+    background: #fff; border-top: 1px solid #e6e2dc; padding: 9px 22px;
+    font-size: 11px; color: #515751; display: flex; justify-content: space-between;
+  }
+</style>
+</head>
+<body>
+  <div class="page">
+    <div class="banner">
+      <div>
+        <h1>RINGKASAN 1 HALAMAN MINGGU 13 — PROYEK RONDA (RT 14 RW 13 SIDOTOPO WETAN)</h1>
+        <p>Sinkronisasi Design Handoff (00–10 + 96 Screenshot) · Arsitektur Backend SQLite &amp; 8 Router Express · Template Smoke Test Vercel (Async 17)</p>
+      </div>
+      <div class="pills">
+        <span class="pill">11 Prompt + INVENTARIS + 96 PNG</span>
+        <span class="pill">33+ Tabel SQLite · 8 Router Zod</span>
+        <span class="pill">8 Skenario Smoke Test Vercel</span>
+      </div>
+    </div>
+
+    <div class="content">
+      <!-- KOLOM KIRI: DESIGN HANDOFF 00-10 + 96 SS -->
+      <div class="col">
+        <div class="card" style="flex:1">
+          <div class="ct">1. Paket Design Handoff (figma-prompts/00–10) &amp; 96 Screenshot Acuan <span>Sinkronisasi Civic Clarity v1 (M9)</span></div>
+          <table>
+            <thead><tr><th style="width:41%">Berkas di figma-prompts/</th><th style="width:59%">Cakupan Modul &amp; Sinkronisasi (Laptop 1440 px &amp; Mobile 390 px)</th></tr></thead>
+            <tbody>
+              <tr><td><code>00-design-system.md</code></td><td>Token warna Civic Clarity, Poppins/Montserrat, 14 komponen, &amp; varian 2 ukuran.</td></tr>
+              <tr><td><code>01-publik-dan-autentikasi.md</code></td><td>Landing publik, Login 1 portal (OTP/PIN), Daftar token, PendingGate, &amp; QR surat.</td></tr>
+              <tr><td><code>02-warga-beranda-kalender-notulen.md</code></td><td>Beranda Warga, 3 Ringkasan Saya, Kalender Terpadu, &amp; arsip Notulen.</td></tr>
+              <tr><td><code>03-warga-kas-dan-iuran.md</code></td><td>Tagihan iuran bulanan, unggah bukti bayar, &amp; transparansi kas RT.</td></tr>
+              <tr><td><code>04-warga-layanan.md</code></td><td>Aduan warga (mode anonim), kotak aspirasi, &amp; pengajuan surat pengantar QR.</td></tr>
+              <tr><td><code>05-warga-kegiatan-dan-profil.md</code></td><td>Kegiatan &amp; pindai QR presensi, profil KK tersamar, &amp; Mode Teks Besar 18.5px.</td></tr>
+              <tr><td><code>06-ketua-beranda-dan-verifikasi-warga.md</code></td><td>Dashboard 5 tugas + 6 KPI RAG &amp; alur verifikasi/penolakan warga baru.</td></tr>
+              <tr><td><code>07-ketua-iuran-dan-buku-kas.md</code></td><td>Verifikasi bukti iuran, kantong kas aktif, rekap mutasi, &amp; grafik analisis.</td></tr>
+              <tr><td><code>08-ketua-tindak-lanjut-layanan.md</code></td><td>Tindak lanjut aduan anonim, aspirasi warga, &amp; penerbitan surat QR resmi.</td></tr>
+              <tr><td><code>09-ketua-kegiatan-kalender-audit-pengaturan.md</code></td><td>Form kegiatan 1 halaman, kalender, Riwayat Aktivitas hash, &amp; Mode Lockdown.</td></tr>
+              <tr><td><code>10-pengecekan-akhir.md</code></td><td>Sambungan antar-modul, checklist kelengkapan Maze 2 platform, &amp; catatan asumsi.</td></tr>
+              <tr><td><code>INVENTARIS.md</code> + <b>96 PNG</b></td><td>Peta lengkap seluruh layar, modal, state kosong/error, &amp; <b>96 screenshot acuan</b>.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- KOLOM KANAN: ARSITEKTUR BACKEND + TEMPLATE SMOKE TEST VERCEL -->
+      <div class="col">
+        <div class="card">
+          <div class="ct">2. Ringkasan Arsitektur Backend RONDA <span>Express + TS + Zod + sql.js</span></div>
+          <div class="arch-grid">
+            <div class="abox">
+              <h3>server/db.ts (SQLite sql.js)</h3>
+              SQLite WebAssembly murni JS (tanpa native build), <code>PRAGMA foreign_keys = ON</code>, simpan atomik (<code>.tmp → rename</code>), <b>33 tabel inti</b> (+1 tabel tambahan skema = 34).
+            </div>
+            <div class="abox">
+              <h3>server/seed.ts (mulberry32)</h3>
+              Seeder deterministik PRNG <code>mulberry32</code> (seed <code>20260101</code>): 1 RT = <b>120 KK</b> (Gang A–D), histori 12 bulan (Jan–Des 2026) agar KPI &amp; What-If konsisten.
+            </div>
+            <div class="abox">
+              <h3>8 Router Modular Express + Zod</h3>
+              Validasi skema input ketat di setiap rute:
+              <div class="rchips">
+                <span class="rc">auth.ts</span><span class="rc">residents.ts</span><span class="rc">dues.ts</span><span class="rc">services.ts</span>
+                <span class="rc">events.ts</span><span class="rc">admin.ts</span><span class="rc">sie.ts</span><span class="rc">common.ts</span>
+              </div>
+            </div>
+            <div class="abox">
+              <h3>OpenAPI 3.0 &amp; Koleksi Postman</h3>
+              Spesifikasi <code>docs/openapi.yaml</code> disajikan live di <code>/api/docs</code> &amp; <code>/api/openapi.yaml</code>; koleksi uji siap impor di <code>rt-digital.postman_collection.json</code>.
+            </div>
+          </div>
+        </div>
+
+        <div class="card" style="flex:1">
+          <div class="ct">3. Template Post-Deployment Check / Smoke Test URL Vercel (Async 17) <span>8 Skenario Siap Isi</span></div>
+          <table>
+            <thead><tr><th style="width:5%">#</th><th style="width:27%">Aspek Uji</th><th style="width:49%">Kriteria Verifikasi di URL Live Vercel</th><th style="width:19%">Status</th></tr></thead>
+            <tbody>
+              <tr><td>1</td><td><b>HTTPS &amp; Status 200</b></td><td>Buka <code>[ISI_URL_VERCEL]</code> (Incognito) → Beranda tampil + gembok HTTPS.</td><td><span class="st-b">[BELUM_DIUJI]</span></td></tr>
+              <tr><td>2</td><td><b>Navigasi 3 Halaman</b></td><td>Pindah mulus <code>/</code> → <code>/katalog</code> → <code>/pesan</code> tanpa reload penuh.</td><td><span class="st-b">[BELUM_DIUJI]</span></td></tr>
+              <tr><td>3</td><td><b>SPA Refresh (F5)</b></td><td>Tekan F5 pada <code>/katalog</code> &amp; <code>/pesan</code> → tetap HTTP 200 (<code>vercel.json</code>).</td><td><span class="st-b">[BELUM_DIUJI]</span></td></tr>
+              <tr><td>4</td><td><b>Loading &amp; Error State</b></td><td>Tombol <i>Muat Ulang</i> &amp; <i>Uji Error</i> tampilkan spinner/alert + pulih via <i>Coba Lagi</i>.</td><td><span class="st-b">[BELUM_DIUJI]</span></td></tr>
+              <tr><td>5</td><td><b>Form &amp; Diskon 10%</b></td><td>Nama kosong ditolak; belanja ≥ Rp50.000 otomatis diskon 10%.</td><td><span class="st-b">[BELUM_DIUJI]</span></td></tr>
+              <tr><td>6</td><td><b>Responsif 390/1440</b></td><td>Menu hamburger aktif di ≤640 px; kartu rapi tanpa overflow horizontal.</td><td><span class="st-b">[BELUM_DIUJI]</span></td></tr>
+              <tr><td>7</td><td><b>Console &amp; Network</b></td><td>0 error merah di Console &amp; 0 aset 404/500 di DevTools Network.</td><td><span class="st-b">[BELUM_DIUJI]</span></td></tr>
+              <tr><td>8</td><td><b>Zero Secret Klien</b></td><td>Tidak ada API key/secret privat bocor ke bundle klien maupun Git.</td><td><span class="st-b">[BELUM_DIUJI]</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div class="foot">
+      <span>Sumber Faktual Repositori RONDA · <code>figma-prompts/</code> (96 PNG) · <code>server/db.ts</code> · <code>server/seed.ts</code> · <code>docs/openapi.yaml</code></span>
+      <span>Bukti Luaran 67 — Minggu 13 · Siap Cetak / Lampiran Laporan</span>
+    </div>
+  </div>
+</body>
+</html>

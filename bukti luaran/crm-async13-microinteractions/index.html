@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Async 13 — Demo 4 Animasi & Micro-Interaction (NusaCRM / Figma)</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="shell">
+    <header class="hdr">
+      <div>
+        <span class="eyebrow">ASYNC 13 · FIGMA PROTOTYPE &amp; MICRO-INTERACTION PLAYGROUND</span>
+        <h1>4 Skenario Animasi Halus — NusaCRM (Lanjutan Async 12)</h1>
+        <p>Demonstrasi langsung pengaturan <b>Trigger, Action, Easing, &amp; Duration (150–280 ms)</b> sebelum dan sesudah diterapkan di Figma.</p>
+      </div>
+      <div class="spec-pill">Standar Halus: 150–300 ms · Ease Out · Tanpa Bouncy Berlebihan</div>
+    </header>
+
+    <main class="grid">
+      <!-- SKENARIO 1: HOVER TOMBOL -->
+      <section class="card">
+        <div class="ch"><h2>1. Hover Tombol (Interactive Component)</h2><span class="badge">While hovering · 150 ms</span></div>
+        <p class="desc">Perubahan warna, elevasi bayangan lembut, dan pergeseran halus <code>-1 px</code> untuk memberi umpan balik instan di desktop.</p>
+        <div class="demo-stage">
+          <button class="btn-hover" type="button">+ Tambah Tiket Layanan →</button>
+          <button class="btn-hover-sec" type="button">Lihat Detail Pelanggan</button>
+        </div>
+        <div class="meta"><b>Figma:</b> Trigger <code>While hovering</code> → Action <code>Change to (Hover)</code> → <code>Smart animate · Ease out · 150 ms</code></div>
+      </section>
+
+      <!-- SKENARIO 2: TOGGLE TAB / FILTER -->
+      <section class="card">
+        <div class="ch"><h2>2. Toggle Tab / Filter Status</h2><span class="badge">On tap · 200 ms</span></div>
+        <p class="desc">Indikator pil aktif berpindah mulus antar-status dengan nama layer identik (<code>Indicator_Active</code>) pada setiap varian.</p>
+        <div class="demo-stage">
+          <div class="tab-bar" role="tablist">
+            <button class="tab-btn active" data-tab="Semua (5)" type="button">Semua</button>
+            <button class="tab-btn" data-tab="Proses (1)" type="button">Proses</button>
+            <button class="tab-btn" data-tab="Eskalasi (1)" type="button">Eskalasi</button>
+            <button class="tab-btn" data-tab="Selesai (2)" type="button">Selesai</button>
+          </div>
+          <div class="tab-status" id="tabStatus">Filter aktif: <b>Semua (5)</b></div>
+        </div>
+        <div class="meta"><b>Figma:</b> Trigger <code>On tap</code> → Action <code>Change to (Active)</code> → <code>Smart animate · Ease out · 200 ms</code></div>
+      </section>
+
+      <!-- SKENARIO 3: BUKA-TUTUP MODAL -->
+      <section class="card">
+        <div class="ch"><h2>3. Buka-Tutup Modal Overlay</h2><span class="badge">Open/Close overlay · 220 ms</span></div>
+        <p class="desc">Modal muncul di tengah dengan latar redup 45% (<i>backdrop dim</i>) dan skala halus <code>0.96 → 1.00</code>; tombol ✕ / klik luar menutup overlay.</p>
+        <div class="demo-stage">
+          <div class="mini-modal-preview">
+            <div class="mm-top"><span>Detail Tiket CRM-1042</span><span>✕</span></div>
+            <div class="mm-body">PT Maju Bersama · Status: <b style="color:#1d4ed8">Proses</b> · Agen: Nadia P.</div>
+          </div>
+          <button class="btn-open" id="openLiveModal" type="button">Coba Buka Modal Live</button>
+        </div>
+        <div class="meta"><b>Figma:</b> Trigger <code>On tap</code> → Action <code>Open overlay (Center + Dim 45%)</code> → <code>Dissolve · Ease out · 220 ms</code></div>
+      </section>
+
+      <!-- SKENARIO 4: PINDAH HALAMAN SMART ANIMATE -->
+      <section class="card">
+        <div class="ch"><h2>4. Transisi Pindah Halaman (Smart Animate)</h2><span class="badge">Navigate to · 280 ms</span></div>
+        <p class="desc">Kartu tiket di Dashboard bertransisi mulus menjadi header detail halaman berikutnya karena memakai nama layer dan hierarki yang sama.</p>
+        <div class="demo-stage col">
+          <div class="page-switch" id="pageBox">
+            <div class="pg-view" id="pgView">
+              <div class="pv-top"><code>CRM-1042</code><span class="st-pr">Proses</span></div>
+              <b>PT Maju Bersama — Integrasi API Billing</b>
+              <span class="pv-sub" id="pvSub">Halaman 1: Daftar Tiket Dashboard (klik untuk pindah halaman)</span>
+            </div>
+          </div>
+          <button class="btn-hover-sec" id="togglePageBtn" type="button">Simulasi Pindah Halaman ↔</button>
+        </div>
+        <div class="meta"><b>Figma:</b> Trigger <code>On tap</code> → Action <code>Navigate to</code> → <code>Smart animate · Ease in and out · 280 ms</code></div>
+      </section>
+    </main>
+
+    <footer class="guide-strip">
+      <div><b>Aturan Emas Smart Animate:</b> Samakan persis nama layer &amp; struktur Auto Layout di frame asal dan tujuan.</div>
+      <div><b>Ramah Lansia (RONDA):</b> Hindari efek <i>Bouncy/Spring</i> ekstrem; jaga durasi tetap ≤ 300 ms.</div>
+    </footer>
+  </div>
+
+  <!-- LIVE MODAL -->
+  <div class="backdrop" id="liveBackdrop" hidden>
+    <div class="modal" role="dialog" aria-modal="true">
+      <div class="mm-top"><b>Modal Detail Tiket CRM-1042</b><button id="closeLiveModal" type="button" class="xbtn">✕</button></div>
+      <div class="mm-body" style="padding:14px 16px;font-size:13.5px;line-height:1.6">
+        <b>Pelanggan:</b> PT Maju Bersama<br/>
+        <b>Topik:</b> Integrasi API Billing<br/>
+        <b>Transisi:</b> Fade-in + Scale 0.96 → 1.00 (220 ms Ease Out).
+      </div>
+    </div>
+  </div>
+
+  <script>
+    document.querySelectorAll(".tab-btn").forEach((b) => {
+      b.onclick = () => {
+        document.querySelectorAll(".tab-btn").forEach((x) => x.classList.remove("active"));
+        b.classList.add("active");
+        document.getElementById("tabStatus").innerHTML = "Filter aktif: <b>" + b.dataset.tab + "</b>";
+      };
+    });
+    const bd = document.getElementById("liveBackdrop");
+    document.getElementById("openLiveModal").onclick = () => { bd.hidden = false; };
+    document.getElementById("closeLiveModal").onclick = () => { bd.hidden = true; };
+    bd.onclick = (e) => { if (e.target === bd) bd.hidden = true; };
+
+    let isDetail = false;
+    document.getElementById("togglePageBtn").onclick = () => {
+      isDetail = !isDetail;
+      const box = document.getElementById("pgView");
+      box.classList.toggle("expanded", isDetail);
+      document.getElementById("pvSub").textContent = isDetail
+        ? "Halaman 2: Detail Tiket Lengkap — SLA 94,2% · Riwayat chat & tombol simpan terbuka mulus (280 ms)."
+        : "Halaman 1: Daftar Tiket Dashboard (klik untuk pindah halaman)";
+    };
+  </script>
+</body>
+</html>

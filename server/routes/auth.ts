@@ -21,6 +21,7 @@ import {
 import { appendAudit } from "../chain.ts";
 import { authLimiter, authenticate, type AuthedRequest } from "../middleware.ts";
 import { ENV } from "../env.ts";
+import { sendOtpEmail } from "../mailer.ts";
 import bcrypt from "bcryptjs";
 
 export const authRouter = Router();
@@ -149,7 +150,7 @@ authRouter.post("/kk-preview", (_req, res) => {
  * Pendaftaran / klaim akun warga berbasis Kode Undangan RT + pencocokan data KK.
  * Form warga hanya meminta: Kode Undangan, Nama Lengkap, Tanggal Lahir, dan Nama Anggota Keluarga.
  */
-authRouter.post("/register", regOtpLimiter, (req, res) => {
+authRouter.post("/register", regOtpLimiter, async (req, res) => {
   const rawBody = {
     ...req.body,
     invite_code: req.body?.invite_code ?? req.body?.token ?? "",
@@ -239,7 +240,8 @@ authRouter.post("/register", regOtpLimiter, (req, res) => {
 
   appendAudit(email, "REGISTER_INVITE", `resident#${residentId}`, match.matchStatus);
 
-  // Simulasi OTP hanya berjalan saat NODE_ENV !== 'production'.
+  // Kirim OTP via email Resend jika RESEND_API_KEY terpasang; simulasi hanya saat dev.
+  await sendOtpEmail({ to: email, code: otpCode, purpose: "register", recipientName: full_name });
   if (isDevMode()) {
     console.log(`[OTP-DEV] pendaftaran resident#${residentId} (${full_name}) ke ${otpTargetPhone}: ${otpCode}`);
   }
@@ -249,8 +251,8 @@ authRouter.post("/register", regOtpLimiter, (req, res) => {
     challenge: signChallenge(residentId, "reg_otp"),
     phone_mask: maskedPhone,
     expires_in_seconds: 300,
-    ...(isDevMode() ? { otp_dev: otpCode } : {}),
-    message: `Kode OTP 6 digit dikirim ke nomor HP tercatat RT (${maskedPhone}). Berlaku 5 menit.`,
+    ...(isDevMode() && !ENV.RESEND_API_KEY ? { otp_dev: otpCode } : {}),
+    message: `Kode OTP 6 digit telah dikirim. Berlaku 5 menit.`,
   });
 });
 
@@ -334,7 +336,7 @@ authRouter.post("/register/verify-otp", regOtpLimiter, (req, res) => {
 });
 
 /** Login satu portal tunggal untuk semua peran (Warga & Ketua RT). */
-authRouter.post("/login", authLimiter, (req, res) => {
+authRouter.post("/login", authLimiter, async (req, res) => {
   const schema = z.object({
     email: z.string().trim().email(),
     password: z.string().min(1),
@@ -360,6 +362,7 @@ authRouter.post("/login", authLimiter, (req, res) => {
     db.prepare(
       "INSERT INTO otp_codes (user_id, code_hash, purpose, expires_at, used, attempts) VALUES (?,?,?,?,0,0)",
     ).run(u.id, bcrypt.hashSync(code, 8), "login_2fa", Date.now() + OTP_TTL_MS);
+    await sendOtpEmail({ to: u.email, code, purpose: "login_2fa", recipientName: u.full_name });
     if (isDevMode()) {
       console.log(`[OTP-DEV] 2FA pengurus untuk ${u.email}: ${code}`);
     }
@@ -460,7 +463,7 @@ authRouter.post("/verify-second-factor", regOtpLimiter, (req, res) => {
 });
 
 /** Jalur Cadangan A — Langkah 1: Minta OTP reset kata sandi (respons selalu generik anti-enumeration). */
-authRouter.post("/forgot-password", regOtpLimiter, (req, res) => {
+authRouter.post("/forgot-password", regOtpLimiter, async (req, res) => {
   const schema = z.object({ email: z.string().trim().email("Format email tidak valid") });
   const parsed = schema.safeParse(req.body ?? {});
   if (!parsed.success) {
@@ -476,6 +479,7 @@ authRouter.post("/forgot-password", regOtpLimiter, (req, res) => {
     db.prepare(
       "INSERT INTO otp_codes (user_id, code_hash, purpose, expires_at, used, attempts) VALUES (?,?,?,?,0,0)",
     ).run(u.id, bcrypt.hashSync(code, 8), "RESET_PASSWORD", Date.now() + OTP_TTL_MS);
+    await sendOtpEmail({ to: u.email, code, purpose: "RESET_PASSWORD" });
     appendAudit(u.email, "PASSWORD_RESET_REQ", `resident#${u.id}`, "OTP_SENT");
     if (isDevMode()) {
       console.log(`[OTP-DEV] reset kata sandi untuk ${u.email}: ${code}`);

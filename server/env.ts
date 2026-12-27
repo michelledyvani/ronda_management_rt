@@ -28,4 +28,6 @@ export const ENV = {
   QR_SIGNING_SECRET: reqSecret("QR_SIGNING_SECRET", "dev-qr-secret-dddd"),
   DATABASE_FILE: process.env.DATABASE_FILE ?? "data/rt.db",
   RESEND_API_KEY: process.env.RESEND_API_KEY ?? "",
+  RESEND_FROM: process.env.RESEND_FROM?.trim() || "RONDA <onboarding@resend.dev>",
+  OTP_RECIPIENT_OVERRIDE: process.env.OTP_RECIPIENT_OVERRIDE?.trim() || "",
 };

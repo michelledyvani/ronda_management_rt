@@ -1,0 +1,20 @@
+{
+  "name": "kopikita-react-tahap3",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Migrasi Katalog Statis KopiKita ke ReactJS + Vite (Tahap 3 — Props, List & Conditional Rendering)",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-react": "^4.3.4",
+    "vite": "^6.0.0"
+  }
+}

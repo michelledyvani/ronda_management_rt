@@ -1,0 +1,37 @@
+================================================================================
+RINGKASAN MATERI MODUL 7 — WEB DEPLOYMENT & DEVOPS BASICS
+================================================================================
+
+1. TEMPLATE .env.example YANG AMAN
+- Tujuan: menjadi daftar kontrak variabel lingkungan agar anggota tim atau admin
+  hosting tahu konfigurasi apa saja yang wajib diisi sebelum aplikasi dijalankan.
+- Prinsip Aman:
+  * HANYA berisi nama variabel dan nilai placeholder (mis. <GANTI_RANDOM_HEX_32_BYTE>).
+  * DILARANG menaruh password, API key, JWT secret, atau koneksi DB produksi asli.
+  * Pastikan .env dan .env.local selalu terdaftar di .gitignore dan .dockerignore.
+  * Di frontend Vite, variabel berawalan VITE_* akan terbuka ke browser sehingga
+    TIDAK BOLEH menyimpan secret pada variabel VITE_*.
+
+2. PENGENALAN DOCKER: 3 ISTILAH INTI (BAHASA MUDAH)
+- Dockerfile (Resep Masakan / Blueprint):
+  Berkas teks berisi instruksi langkah demi langkah cara membangun aplikasi
+  (pilih Node.js, salin kode, install library, build, dan perintah jalankan).
+- Docker Image (Paket Cetakan Siap Pakai):
+  Hasil cetakan statis dari `docker build` yang sudah membungkus kode aplikasi,
+  Node.js, dan seluruh dependensi agar berjalan identik di komputer mana pun.
+- Docker Container (Aplikasi yang Sedang Berjalan):
+  Instans aktif dari sebuah Image saat dijalankan dengan `docker run`. Satu
+  Image bisa dijalankan menjadi banyak Container yang terisolasi satu sama lain.
+
+Perintah Dasar:
+  docker build -t kopikita-web:1.0 .
+  docker run -p 5000:5000 --env-file .env kopikita-web:1.0
+
+3. READINESS CHECKLIST SEBELUM RILIS KE HOSTING (4 PILAR UTAMA + 8 PENDUKUNG)
+- Build Sukses        : npm run typecheck & npm run build lulus (exit code 0).
+- Env Terpasang       : Semua variabel di .env.example sudah diisi di hosting.
+- CORS Benar          : Whitelist tepat ke domain produksi https://... (bukan *).
+- Zero Secret di Git  : .env masuk .gitignore; tidak ada token/kunci di riwayat Git.
+- Tambahan Wajib      : HTTPS + Helmet, DB persisten + backup, process.env.PORT &
+                        health check, log bersih PII, ErrorBoundary, & smoke test.
+================================================================================

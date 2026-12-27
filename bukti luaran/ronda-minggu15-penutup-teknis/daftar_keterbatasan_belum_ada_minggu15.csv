@@ -1,0 +1,10 @@
+No,Item Keterbatasan / Status [BELUM ADA],Kategori,Status Saat Ini,Kondisi Pengganti / Mitigasi Saat Ini,Rencana Tindak Lanjut
+1,Wawancara lapangan langsung warga & pengurus RT 14 RW 13,Riset & Validasi UX,[BELUM ADA],Persona & Empathy Map disusun dari observasi alur RT manual/WA,Jadwalkan wawancara lapangan & dokumentasi persetujuan responden
+2,Pengujian kegunaan 19 misi Maze pada pengguna nyata,Usability Testing,[BELUM ADA],Paket prompt Figma 00-10 & rancangan tugas Maze sudah siap di figma-prompts/,Bagikan tautan Maze ke warga & pengurus lalu rekap completion rate
+3,Konfigurasi RESEND_API_KEY email OTP produksi,Autentikasi & Email,[BELUM ADA],Mode pengembangan memakai fallback otp_dev (server/routes/auth.ts:372),Daftarkan domain & isi RESEND_API_KEY di dashboard hosting produksi
+4,Eksekusi daring GitHub Actions (.github/workflows/ci.yml),CI/CD,[BELUM ADA],Berkas workflow sudah tersedia di repo & seluruh perintah lulus di lokal,Push ke repositori GitHub agar runner ubuntu-latest mengeksekusi otomatis
+5,URL Render aktif dari cetak biru render.yaml,Deployment Cloud,[BELUM ADA],Berkas blueprint render.yaml siap pakai (1 service Node + envVars),Hubungkan repo di Render Blueprint + isi NIK_ENCRYPTION_KEY 64 hex
+6,Sampel hasil cetak / ekspor berkas CSV & PDF produksi,Pelaporan SIE,[BELUM ADA],Endpoint data & tampilan surat QR berjalan di lokal (LetterView),Ambil sampel ekspor CSV/PDF resmi setelah deployment aktif
+7,Unit test Vitest & E2E browser otomatis Playwright,Automated Testing,[BELUM ADA],Verifikasi fungsional & keamanan memakai runner Node (tests/run-all.mjs 6/6),Tambahkan skrip Vitest & Playwright E2E lintas viewport 390/1440 px
+8,Audit aksesibilitas otomatis WAVE / axe-core,Aksesibilitas (A11y),[BELUM ADA],Pemeriksaan manual Civic Clarity (kontras, skip-link, Teks 18.5px) sudah jalan,Jalankan ekstensi WAVE / axe pada URL aktif & simpan laporan skor
+9,Uji beban k6 & pemindaian keamanan OWASP ZAP,Non-Fungsional & Sec,[BELUM ADA],Uji performa memakai tests/verify-performance.mjs & keamanan verify-security.mjs (20/20),Jalankan k6 & OWASP ZAP di lingkungan staging lokal sebelum go-live luas

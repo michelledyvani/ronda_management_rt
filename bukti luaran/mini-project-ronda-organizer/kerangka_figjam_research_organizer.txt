@@ -1,0 +1,37 @@
+================================================================================
+KERANGKA PAPAN FIGJAM RESEARCH ORGANIZER — MINI PROJECT RONDA
+Portal Administrasi RT 14 RW 13 Kelurahan Sidotopo Wetan, Surabaya
+Status Transparansi Riset: Wawancara lapangan langsung masih [BELUM ADA]
+================================================================================
+
+[KOLOM 1: LATAR BELAKANG MASALAH]
+- Pencatatan iuran, buku kas, dan surat pengantar RT masih banyak mengandalkan buku tulis manual dan pesan tersebar di grup WhatsApp.
+- Pengumuman penting dan jadwal kegiatan sering tenggelam oleh percakapan harian warga di grup chat.
+- Belum ada kanal laporan/aduan anonim yang melindungi identitas warga serta melacak progres penyelesaian secara transparan.
+- Catatan Kejujuran Riset: Rumusan awal disusun dari observasi proses administrasi RT & studi alur layanan; wawancara lapangan langsung dengan warga/pengurus masih [BELUM ADA].
+
+[KOLOM 2: TARGET PENGGUNA]
+- Peran 1: Warga RT 14 RW 13 (Dewasa Muda hingga Lansia >= 60 tahun) -> butuh antarmuka mobile sederhana, teks besar, dan tombol mudah disentuh.
+- Peran 2: Ketua RT & Pengurus RT -> butuh dashboard ringkas (laptop/HP) untuk verifikasi warga, kas/iuran, tindak lanjut aduan, dan penerbitan surat QR.
+- Peran 3: Publik / Pihak Eksternal -> butuh akses cepat untuk verifikasi keaslian QR surat resmi tanpa melihat NIK/alamat warga.
+
+[KOLOM 3: TEMUAN KENDALA / PAIN POINTS]
+- Warga sulit membedakan tagihan iuran mana yang sudah lunas, menunggu verifikasi, atau terlambat.
+- Kurangnya transparansi arus kas masuk-keluar menimbulkan keraguan saat warga menanyakan saldo RT.
+- Pengurusan surat pengantar menuntut tatap muka berulang hanya untuk mengecek syarat & tanda tangan.
+- Warga ragu melaporkan keluhan lingkungan karena takut identitas & nomor WA diketahui pihak lain.
+- Status Validasi Lapangan: Wawancara lapangan langsung masih [BELUM ADA] (perlu dijadwalkan untuk memvalidasi pain points di atas secara langsung).
+
+[KOLOM 4: IDE SOLUSI]
+- Pendaftaran warga memakai kode undangan hash + pencocokan KK + OTP (tanpa warga mengetik NIK/KK; privasi UU PDP).
+- Portal masuk tunggal + 2FA PIN & OTP khusus Ketua RT.
+- Kartu tagihan iuran dengan status jelas (Lunas hijau, Menunggu amber, Terlambat merah) + Transparansi Kas 1 tahun.
+- Form aduan anonim (identitas & WA tersembunyi di tiket & log) + papan aspirasi dukung 1x.
+- Surat pengantar resmi terkunci (terbit pakai PIN RT) dengan kode QR verifikasi publik tanpa NIK/alamat.
+- Mode Teks Besar ramah lansia (>= 60 th) & area sentuh minimal 44-54 px.
+
+[KOLOM 5: MVP & ALUR UTAMA]
+- 7 Modul MVP v1: (1) Auth & Privasi, (2) Verifikasi & Data Warga, (3) Kas & Iuran, (4) Aduan & Aspirasi, (5) Surat Resmi QR, (6) Kegiatan & Pengumuman, (7) Audit Log Berantai & IAM.
+- Alur Utama Warga: Daftar Kode & OTP -> Login -> Bayar Iuran / Cek Kas -> Kirim Aduan Anonim / Ajukan Surat -> Presensi Kegiatan.
+- Alur Utama Pengurus RT: Login 2FA -> Verifikasi Warga (COCOK/TIDAK) -> Verifikasi Bukti Iuran (PIN) -> Tindak Lanjut Aduan & Terbit Surat QR -> Audit & Pengumuman.
+- Ditunda ke Fase 2 / Final Project: Simulasi What-If SIE lanjutan, payment gateway otomatis, dan hasil wawancara lapangan [BELUM ADA].

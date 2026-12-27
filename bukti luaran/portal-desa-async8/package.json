@@ -1,0 +1,13 @@
+{
+  "name": "portal-desa-async8",
+  "version": "1.0.0",
+  "description": "Skema DBML & Contoh REST API Express.js Portal Desa (Tugas Kelompok Async 8)",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "cors": "^2.8.5",
+    "express": "^4.21.2"
+  }
+}

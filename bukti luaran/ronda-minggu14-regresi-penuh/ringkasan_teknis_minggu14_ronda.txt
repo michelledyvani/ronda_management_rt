@@ -1,0 +1,41 @@
+================================================================================
+RINGKASAN TEKNIS 1 HALAMAN MINGGU 14 — PROYEK RONDA (SIAP LAMPIR)
+Portal Administrasi RT 14 RW 13 Kelurahan Sidotopo Wetan, Surabaya
+================================================================================
+
+1. FRONTEND REACT 19 SPA
+- Cakupan Layar   : 22 tampilan operasional utama (+ Lab Kriptografi khusus Ketua RT = 23 rute lazy di src/main.tsx).
+- Komponen Inti   : InvoiceStatusBadge, Stepper 4 tahap + DraftBar.tsx (simpan draf otomatis),
+                    ConfirmModal / ConfirmPinModal, kanal umpan balik app_feedback, serta state
+                    global Zustand (src/store/auth.ts, toast.ts, tour.ts).
+- Hasil Build     : Catatan baseline M14: npm run build -> 2.097 modul (11,41 detik).
+                    Re-verifikasi terbaru pada repo: tsc --noEmit (0 error) & vite build -> 2.098 modul.
+
+2. KEAMANAN SISTEM INFORMASI (3A & KRIPTOGRAFI)
+- Authentication  : 1 portal login (/masuk), hash bcrypt (target standar cost 12; catatan jujur kode
+                    aktual server/auth.ts:14 memakai cost 10), 2FA PIN + OTP pengurus, rate limit 5/mnt.
+                    *Catatan jujur: RESEND_API_KEY produksi masih [BELUM ADA] (dev pakai otp_dev).*
+- Authorization   : RBAC berlapis (requireRole, requireActive, requireWarga) + isolasi antar-RT
+                    berbasis rt_code + Mode Lockdown (HTTP 423).
+- Kriptografi     : AES-256-GCM + Blind Index HMAC-SHA256 (server/crypto.ts) untuk NIK/No. KK,
+                    Lab Kriptografi perbandingan klasik vs modern + blokir 16 digit (server/classicCrypto.ts),
+                    serta Buka NIK 60 detik (ttl: 60, re-auth sandi, anti mass-reveal >=5x/2 mnt -> 429).
+- Auditing & DR   : Rantai hash SHA-256 pada audit_logs & cash_ledger (server/chain.ts) +
+                    Backup SQLite ber-PIN & checksum SHA-256 (GET /api/admin/backup).
+
+3. MODUL SISTEM INFORMASI EKSEKUTIF (SIE)
+- Dashboard Ketua : 6 kartu KPI RAG berbasis database nyata (server/kpi.ts) & 5 kartu Pusat Aksi Ketua RT.
+- Metrik Warga    : Kartu Ringkasan Saya dari server/wargaMetrics.ts (/api/sie/warga-scorecard).
+- Drilldown 3 Tk  : Ringkasan KPI -> Rincian Pos/Kantong Kas -> Transaksi historis di tabel cash_ledger.
+- Simulasi What-If: Endpoint backend POST /api/sie/whatif (skenario tarif iuran & tingkat bayar) +
+                    prototipe interaktif Streamlit pada streamlit/prediksi_app.py & streamlit/dashboard_app.py.
+
+4. UJI REGRESI PENUH (FULL REGRESSION TEST) & PERFORMA
+- npm test        : 6/6 suite lulus (verify-invite-flow, verify-unified-login, verify-warga-dashboard,
+                    verify-layanan-surat, verify-ketua-platform, & verify-security 20/20 lulus).
+- npm run test:perf:
+  * Catatan baseline M14 : 0% error, p95 maks 15,75 ms.
+  * Eksekusi live terbaru: 0% error, seluruh 4 endpoint p95 < 500 ms
+    (/api/health p95=4,60 ms; /api/public/stats p95=11,16 ms; /api/me/home p95=8,08 ms;
+     /api/sie/kpis p95=44,17 ms).
+================================================================================

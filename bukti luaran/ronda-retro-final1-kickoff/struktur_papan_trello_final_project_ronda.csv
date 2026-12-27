@@ -1,0 +1,13 @@
+Kolom Trello,Judul Kartu,Label Peran,Prioritas,Target Sprint,PIC,Checklist Singkat
+Backlog,Konfigurasi RESEND_API_KEY email OTP produksi,Backend/DB,Tinggi,Sprint 7,[ISI_PIC],"Daftar akun Resend; Pasang env di Railway; Uji kirim OTP email nyata"
+Backlog,Validasi lapangan / Usability Testing Maze warga RT 14,UI/UX,Tinggi,Sprint 6-7,[ISI_PIC],"Bagikan tautan 5 skenario Maze; Rekap skor & temuan; Hapus tanda [BELUM ADA]"
+Sprint Backlog (To Do),Optimasi lazy-load sub-tab grafik Recharts di Kas.tsx,Frontend,Sedang,Sprint 5,[ISI_PIC],"Pisah tab Grafik ke komponen lazy; Verifikasi chunk Kas turun; Cek mobile 390px"
+Sprint Backlog (To Do),Skrip E2E Playwright alur Warga & Ketua (390px & 1440px),QA/Security,Tinggi,Sprint 6,[ISI_PIC],"Tulis tes login/iuran/aduan/surat; Uji 2 viewport; Simpan laporan tes"
+Sprint Backlog (To Do),Audit Aksesibilitas WAVE/axe & Performa Lighthouse,QA/Security,Sedang,Sprint 6,[ISI_PIC],"Cek kontras Civic Clarity; Cek label form & keyboard Tab; Ambil SS skor"
+In Progress,Integrasi & verifikasi SIE (Drilldown + What-If Streamlit),Backend/DB,Tinggi,Sprint 5,[ISI_PIC],"Cek 6 KPI RAG live DB; Uji embed Streamlit what-if; Uji ekspor laporan"
+In Progress,Paket Design Handoff Figma 00-10 (Laptop 1440 & Mobile 390),UI/UX,Sedang,Sprint 5,[ISI_PIC],"Finalisasi token Civic Clarity; Cocokkan state kosong/error; Siapkan tugas Maze"
+In Progress,Peningkatan bcrypt cost 10 -> 12 & audit OWASP lokal,QA/Security,Tinggi,Sprint 5,[ISI_PIC],"Naikkan cost hashPassword; Cek npm audit; Verifikasi header Helmet & CORS"
+Review / QA,Verifikasi Kontrol 3A & Kriptografi (verify-security 20/20),QA/Security,Tinggi,Sprint 5,[ISI_PIC],"Jalankan verify-security.mjs; Cek isolasi rt_code; Cek buka NIK 60 dtk & backup PIN"
+Review / QA,Audit responsivitas 23 rute SPA (390px & 1440px + Teks 18.5px),Frontend,Tinggi,Sprint 5,[ISI_PIC],"Cek Bottom Nav 5-kolom; Cek Sidebar w-64; Uji toggle Mode Teks Besar"
+Done,Fondasi Backend REST API + OpenAPI /api/docs + Baseline 6/6,Backend/DB,Tinggi,Sprint 3,[ISI_PIC],"6/6 suite npm test lulus; OpenAPI 3.0 & Postman tersedia; Rantai hash aktif"
+Done,Implementasi 23 Rute React 19 SPA & Revisi UX Lapangan,Frontend,Tinggi,Sprint 4,[ISI_PIC],"tsc --noEmit 0 error; vite build 2.098 modul; Kegiatan/Kas/Audit terintegrasi"

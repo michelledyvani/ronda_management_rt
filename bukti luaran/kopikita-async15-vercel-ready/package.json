@@ -1,0 +1,21 @@
+{
+  "name": "kopikita-async15-vercel-ready",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Tugas Kelompok Async 15 — Kumpulan 3 Halaman UI React Responsif KopiKita (Siap Deploy Vercel Async 17)",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "react-router-dom": "^7.1.1"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-react": "^4.3.4",
+    "vite": "^6.0.7"
+  }
+}

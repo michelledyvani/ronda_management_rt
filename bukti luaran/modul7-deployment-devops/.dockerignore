@@ -1,0 +1,9 @@
+# File yang TIDAK BOLEH ikut disalin ke dalam Docker Image
+node_modules
+dist
+.git
+.env
+.env.local
+*.log
+*.db
+.DS_Store

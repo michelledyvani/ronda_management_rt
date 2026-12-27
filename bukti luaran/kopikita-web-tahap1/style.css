@@ -1,0 +1,547 @@
+/* ==========================================================================
+   KOPIKITA — STYLESHEET UI STATIS (TAHAP 1)
+   Tema: Warna hangat bernuansa kopi, responsif Mobile-First & Laptop,
+   serta penerapan tegas CSS Box Model (margin, border, padding, border-box).
+   ========================================================================== */
+
+/* 1. Reset & CSS Box Model Global
+   box-sizing: border-box memastikan padding & border dihitung di dalam width */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+/* 2. Variabel Warna Hangat Bernuansa Kopi */
+:root {
+  --espresso: #3e2723;      /* Teks utama & aksen gelap */
+  --roast: #6f4e37;         /* Warna utama merek kopi */
+  --caramel: #c88a55;       /* Aksen hangat / hover */
+  --cream-bg: #faf5ef;      /* Latar halaman lembut */
+  --surface: #fffdf9;       /* Latar kartu & form */
+  --border-warm: #e4d5c7;   /* Garis tepi hangat */
+  --text-muted: #6d5a4f;    /* Teks pendukung */
+  --open-green: #1f7a4c;    /* Status kedai buka / tersedia */
+  --radius: 14px;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+  background-color: var(--cream-bg);
+  color: var(--espresso);
+  line-height: 1.6;
+}
+
+.container {
+  width: 100%;
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 0 20px;
+}
+
+/* ==========================================================================
+   3. HEADER & NAVBAR (PROFIL KEDAI)
+   ========================================================================== */
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  background-color: rgba(255, 253, 249, 0.96);
+  border-bottom: 1px solid var(--border-warm);
+}
+
+.navbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding-top: 14px;
+  padding-bottom: 14px;
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  text-decoration: none;
+  color: var(--espresso);
+  font-size: 1.25rem;
+}
+
+.nav-links {
+  list-style: none;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.nav-links a {
+  text-decoration: none;
+  color: var(--espresso);
+  font-weight: 600;
+  font-size: 0.9rem;
+  white-space: nowrap;
+}
+
+.nav-links a:hover {
+  color: var(--roast);
+}
+
+.nav-links .nav-cta {
+  display: inline-block;
+  background-color: var(--roast);
+  color: #ffffff;
+  padding: 8px 14px;
+  border-radius: 999px;
+}
+
+.nav-links .nav-cta:hover {
+  background-color: var(--espresso);
+  color: #ffffff;
+}
+
+/* ==========================================================================
+   4. HERO & INFO KEDAI (JAM BUKA + LOKASI)
+   ========================================================================== */
+.hero-section {
+  padding: 44px 0 36px;
+}
+
+.hero-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 28px;
+  align-items: center;
+}
+
+.status-pill {
+  display: inline-block;
+  background-color: #e6f4ec;
+  color: var(--open-green);
+  border: 1px solid #b7dfc8;
+  border-radius: 999px;
+  padding: 5px 14px;
+  font-size: 0.85rem;
+  font-weight: 700;
+  margin-bottom: 14px;
+}
+
+.hero-content h1 {
+  font-size: clamp(1.8rem, 3.6vw, 2.75rem);
+  line-height: 1.2;
+  margin-bottom: 14px;
+  color: var(--espresso);
+}
+
+.hero-desc {
+  color: var(--text-muted);
+  font-size: 1.02rem;
+  margin-bottom: 22px;
+  max-width: 540px;
+}
+
+.hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.hero-visual svg {
+  width: 100%;
+  max-width: 420px;
+  height: auto;
+  display: block;
+  margin: 0 auto;
+  border-radius: 22px;
+  box-shadow: 0 12px 28px rgba(62, 39, 35, 0.12);
+}
+
+/* Tombol umum (area sentuh minimal 44px untuk kenyamanan mobile) */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 46px;
+  padding: 12px 22px;
+  border-radius: 10px;
+  font-weight: 700;
+  font-size: 0.96rem;
+  text-decoration: none;
+  cursor: pointer;
+  border: 2px solid transparent;
+  transition: background-color 0.2s ease, transform 0.15s ease;
+}
+
+.btn-primary {
+  background-color: var(--roast);
+  color: #ffffff;
+}
+
+.btn-primary:hover {
+  background-color: var(--espresso);
+}
+
+.btn-outline {
+  background-color: transparent;
+  color: var(--roast);
+  border-color: var(--roast);
+}
+
+.btn-outline:hover {
+  background-color: #f3e8dc;
+}
+
+/* Kartu Info Jam Buka & Lokasi */
+.info-strip {
+  margin-top: 32px;
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 16px;
+}
+
+.info-card {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  background-color: var(--surface);
+  border: 1px solid var(--border-warm);
+  border-radius: var(--radius);
+  padding: 18px;
+}
+
+.info-icon {
+  font-size: 1.5rem;
+  line-height: 1;
+}
+
+.info-card h2 {
+  font-size: 1rem;
+  margin-bottom: 4px;
+}
+
+.info-card p {
+  font-size: 0.9rem;
+  color: var(--text-muted);
+}
+
+/* ==========================================================================
+   5. KATALOG PRODUK (GRID RESPONSIF 6 KARTU MENU KOPI)
+   ========================================================================== */
+.catalog-section {
+  padding: 48px 0;
+  background-color: #f3eae0;
+  border-top: 1px solid var(--border-warm);
+  border-bottom: 1px solid var(--border-warm);
+}
+
+.section-header {
+  text-align: center;
+  max-width: 620px;
+  margin: 0 auto 32px;
+}
+
+.section-tag {
+  display: inline-block;
+  font-size: 0.8rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+  color: var(--roast);
+  background-color: #e9d7c5;
+  padding: 4px 12px;
+  border-radius: 999px;
+  margin-bottom: 8px;
+}
+
+.section-header h2 {
+  font-size: clamp(1.5rem, 2.8vw, 2.1rem);
+  margin-bottom: 8px;
+}
+
+.section-header p {
+  color: var(--text-muted);
+}
+
+/* Grid responsif: 1 kolom di HP, 2 kolom di tablet, 3 kolom di laptop */
+.menu-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 20px;
+}
+
+.menu-card {
+  background-color: var(--surface);
+  border: 1px solid var(--border-warm);
+  border-radius: var(--radius);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 6px 18px rgba(62, 39, 35, 0.06);
+}
+
+.menu-thumb {
+  height: 132px;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.thumb-aren { background: linear-gradient(135deg, #d7a86e, #8d5b3c); }
+.thumb-americano { background: linear-gradient(135deg, #5d4037, #2c1a16); }
+.thumb-caramel { background: linear-gradient(135deg, #e0a96d, #b56c37); }
+.thumb-latte { background: linear-gradient(135deg, #e7d2be, #b98b63); }
+.thumb-cappuccino { background: linear-gradient(135deg, #b88c68, #6f4e37); }
+.thumb-pandan { background: linear-gradient(135deg, #9db88f, #5b7b56); }
+
+.cup-emoji {
+  font-size: 3.1rem;
+}
+
+.badge-top {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  background-color: var(--espresso);
+  color: #fffdf9;
+  font-size: 0.74rem;
+  font-weight: 700;
+  padding: 4px 10px;
+  border-radius: 999px;
+}
+
+.menu-body {
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+}
+
+.menu-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.flavor-tag {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--roast);
+  background-color: #f4e7d8;
+  padding: 3px 9px;
+  border-radius: 6px;
+}
+
+.stock-tag {
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: var(--open-green);
+}
+
+.menu-body h3 {
+  font-size: 1.12rem;
+  margin-bottom: 6px;
+}
+
+.menu-body p {
+  font-size: 0.9rem;
+  color: var(--text-muted);
+  margin-bottom: 16px;
+  flex: 1;
+}
+
+.menu-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-top: 1px dashed var(--border-warm);
+  padding-top: 12px;
+}
+
+.price {
+  font-size: 1.12rem;
+  font-weight: 800;
+  color: var(--espresso);
+}
+
+.btn-card {
+  text-decoration: none;
+  background-color: var(--roast);
+  color: #ffffff;
+  font-size: 0.85rem;
+  font-weight: 700;
+  padding: 8px 14px;
+  border-radius: 8px;
+}
+
+.btn-card:hover {
+  background-color: var(--espresso);
+}
+
+/* ==========================================================================
+   6. FORMULIR PEMESANAN — PENERAPAN JELAS CSS BOX MODEL
+   Setiap elemen form mengatur margin (jarak luar), border (garis tepi),
+   padding (ruang dalam), dan box-sizing: border-box secara terukur.
+   ========================================================================== */
+.order-section {
+  padding: 52px 0;
+}
+
+.order-layout {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 28px;
+  align-items: start;
+}
+
+.order-intro h2 {
+  font-size: clamp(1.5rem, 2.8vw, 2rem);
+  margin-bottom: 10px;
+}
+
+.order-intro p {
+  color: var(--text-muted);
+  margin-bottom: 16px;
+}
+
+.order-notes {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 0.94rem;
+  color: var(--espresso);
+}
+
+/* Kotak Form Utama: Box Model (padding 24px, border 2px, margin 0) */
+.order-form {
+  box-sizing: border-box;
+  background-color: var(--surface);
+  border: 2px solid var(--border-warm);   /* Border */
+  border-radius: var(--radius);
+  padding: 24px;                          /* Padding */
+  margin: 0;                              /* Margin */
+  box-shadow: 0 10px 26px rgba(62, 39, 35, 0.08);
+}
+
+/* Jarak luar antar grup input menggunakan margin-bottom */
+.form-group {
+  margin-bottom: 16px;                    /* Margin luar antar kolom */
+}
+
+.form-group label {
+  display: block;
+  font-weight: 700;
+  font-size: 0.92rem;
+  margin-bottom: 6px;
+  color: var(--espresso);
+}
+
+/* Input, Select, Textarea: Box Model lengkap (border-box + padding + border) */
+.form-group input,
+.form-group select,
+.form-group textarea {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 12px 14px;                     /* Ruang dalam (padding) */
+  border: 1.5px solid #cbb6a2;            /* Garis tepi (border) */
+  border-radius: 10px;
+  background-color: #ffffff;
+  color: var(--espresso);
+  font-family: inherit;
+  font-size: 0.96rem;
+}
+
+.form-group input:focus,
+.form-group select:focus,
+.form-group textarea:focus {
+  outline: none;
+  border-color: var(--roast);
+  box-shadow: 0 0 0 3px rgba(111, 78, 55, 0.16);
+}
+
+.form-row {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 14px;
+}
+
+.btn-submit {
+  width: 100%;
+  margin-top: 6px;                        /* Margin atas tombol pesan */
+  padding: 14px 20px;                     /* Padding nyaman ditekan */
+  border: 2px solid var(--roast);         /* Border tombol */
+  font-size: 1rem;
+}
+
+.form-helper {
+  margin-top: 10px;
+  font-size: 0.82rem;
+  color: var(--text-muted);
+  text-align: center;
+}
+
+/* ==========================================================================
+   7. FOOTER
+   ========================================================================== */
+.site-footer {
+  background-color: var(--espresso);
+  color: #f5ebe0;
+  padding: 26px 0;
+  text-align: center;
+}
+
+.footer-inner p {
+  font-size: 0.92rem;
+}
+
+.footer-sub {
+  margin-top: 6px;
+  font-size: 0.82rem;
+  color: #d7c3b0;
+}
+
+/* ==========================================================================
+   8. RESPONSIVE BREAKPOINTS (TABLET & LAPTOP)
+   ========================================================================== */
+@media (min-width: 640px) {
+  .nav-links {
+    gap: 20px;
+  }
+  .nav-links a {
+    font-size: 0.95rem;
+  }
+  .nav-links .nav-cta {
+    padding: 9px 18px;
+  }
+  .menu-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .form-row {
+    grid-template-columns: 2fr 1fr;
+  }
+}
+
+@media (min-width: 900px) {
+  .hero-grid {
+    grid-template-columns: 1.15fr 0.85fr;
+  }
+  .info-strip {
+    grid-template-columns: repeat(3, 1fr);
+  }
+  .menu-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+  .order-layout {
+    grid-template-columns: 0.95fr 1.05fr;
+    gap: 36px;
+  }
+}

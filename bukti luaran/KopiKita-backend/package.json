@@ -1,0 +1,23 @@
+{
+  "name": "kopikita-backend",
+  "version": "1.0.0",
+  "description": "Backend REST API Express.js sederhana untuk kedai kopi KopiKita (Tahap 2)",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js"
+  },
+  "keywords": [
+    "kopikita",
+    "express",
+    "rest-api",
+    "crud",
+    "nodejs"
+  ],
+  "author": "Michelle Evelyn Dyvani",
+  "license": "MIT",
+  "dependencies": {
+    "cors": "^2.8.5",
+    "express": "^4.21.2"
+  }
+}

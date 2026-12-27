@@ -1,0 +1,52 @@
+openapi: 3.0.3
+info:
+  title: RONDA RT Digital — Draf Kelompok Endpoint Awal (Sprint 3 Pekan 1)
+  version: 0.1.0-draft
+  description: >
+    Draf peta endpoint awal backend Express.js + TypeScript + Zod + SQLite (sql.js)
+    untuk RT 14 RW 13 Kelurahan Sidotopo Wetan, sebelum penyelarasan akhir Minggu 8.
+servers:
+  - url: http://localhost:4000
+    description: Server Pengembangan Lokal RONDA
+
+paths:
+  /api/auth/login:
+    post:
+      tags: [1. Auth]
+      summary: Login tunggal semua peran (Warga langsung sesi; Ketua RT lanjut 2FA PIN+OTP)
+  /api/auth/register-invite:
+    post:
+      tags: [1. Auth]
+      summary: Pendaftaran warga via kode undangan hash & pencocokan KK + OTP 6 digit
+  /api/residents:
+    get:
+      tags: [2. Warga]
+      summary: Antrean verifikasi warga (COCOK/TIDAK_DITEMUKAN) & daftar warga aktif RT
+  /api/residents/{id}/approve:
+    post:
+      tags: [2. Warga]
+      summary: Persetujuan warga oleh Ketua RT (hubung ke family_id + catat audit log)
+  /api/dues/bills:
+    get:
+      tags: [3. Iuran & Kas]
+      summary: Tagihan iuran warga (PAID/WAITING/UNPAID) & ringkasan transparansi kas
+  /api/dues/pay:
+    post:
+      tags: [3. Iuran & Kas]
+      summary: Unggah bukti bayar (validasi magic bytes JPG/PNG/WebP maks 2 MB)
+  /api/services/complaints:
+    post:
+      tags: [4. Layanan Surat & Aduan]
+      summary: Kirim aduan warga (mendukung mode anonim bersih dari identitas/WA)
+  /api/services/letters/{id}/issue:
+    post:
+      tags: [4. Layanan Surat & Aduan]
+      summary: Penerbitan surat resmi terkunci + QR token unik (wajib PIN Ketua RT)
+  /api/events:
+    get:
+      tags: [5. Kegiatan & Pengumuman]
+      summary: Daftar kegiatan, presensi QR/kode, notulensi, dan pengumuman RT
+  /api/admin/audit-logs:
+    get:
+      tags: [6. Admin & Audit]
+      summary: Riwayat aktivitas & verifikasi keaslian rantai hash (prev_hash -> hash)

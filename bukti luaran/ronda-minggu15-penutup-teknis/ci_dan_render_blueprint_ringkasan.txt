@@ -1,0 +1,32 @@
+# SALINAN REFERENSI CI/CD & BLUEPRINT REPOSITORI RONDA (MINGGU 15)
+
+## 1. .github/workflows/ci.yml
+name: CI — Build, Typecheck & Automated Tests
+on:
+  push: { branches: [main, master] }
+  pull_request: { branches: [main, master] }
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - actions/checkout@v4
+      - actions/setup-node@v4 (node-version: 20, cache: npm)
+      - npm ci
+      - npm run seed
+      - npm run typecheck
+      - npm run build
+      - npm test
+
+## 2. render.yaml
+services:
+  - type: web
+    name: rt-digital
+    runtime: node
+    plan: free
+    buildCommand: npm install && npm run build
+    startCommand: npm start
+    envVars:
+      - NODE_ENV=production
+      - JWT_SECRET / REFRESH_SECRET / BLIND_INDEX_HMAC_KEY / QR_SIGNING_SECRET (generateValue: true)
+      - NIK_ENCRYPTION_KEY (sync: false -> isi manual 64 hex char)
+      - DATABASE_FILE=/tmp/rt.db

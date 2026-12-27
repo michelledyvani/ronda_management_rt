@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ringkasan 1 Halaman — Mini Project RONDA (RT 14 RW 13)</title>
+  <style>
+    :root {
+      --pine: #175b49;
+      --pine-dark: #104235;
+      --cream: #faf8f5;
+      --card: #ffffff;
+      --border: #e2ddd3;
+      --text: #1c2520;
+      --muted: #515d56;
+      --warn-bg: #fffbeb;
+      --warn-bd: #f59e0b;
+      --warn-tx: #92400e;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Segoe UI", Inter, system-ui, sans-serif;
+      background: #ece8e0;
+      color: var(--text);
+      padding: 20px;
+    }
+    .page {
+      max-width: 1120px;
+      margin: 0 auto;
+      background: var(--cream);
+      border: 1.5px solid var(--border);
+      border-radius: 18px;
+      overflow: hidden;
+      box-shadow: 0 14px 36px rgba(23, 91, 73, 0.1);
+    }
+    .banner {
+      background: linear-gradient(135deg, var(--pine) 0%, var(--pine-dark) 100%);
+      color: #fff;
+      padding: 22px 28px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+    }
+    .eyebrow {
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 1.2px;
+      text-transform: uppercase;
+      color: #a7f3d0;
+    }
+    .banner h1 { margin: 4px 0 4px; font-size: 24px; font-weight: 900; }
+    .banner p { margin: 0; font-size: 13px; color: #d1fae5; }
+    .meta-box {
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      border-radius: 12px;
+      padding: 10px 14px;
+      font-size: 11.5px;
+      line-height: 1.55;
+      min-width: 265px;
+    }
+    .content {
+      padding: 20px 26px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .honest-alert {
+      background: var(--warn-bg);
+      border: 1.5px solid var(--warn-bd);
+      border-left: 5px solid var(--warn-bd);
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-size: 12.2px;
+      color: var(--warn-tx);
+      line-height: 1.48;
+    }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+    .card {
+      background: var(--card);
+      border: 1.3px solid var(--border);
+      border-radius: 13px;
+      padding: 14px 16px;
+    }
+    .card h2 {
+      margin: 0 0 8px;
+      font-size: 14px;
+      font-weight: 900;
+      color: var(--pine);
+      border-bottom: 1.5px solid #ebe6dc;
+      padding-bottom: 6px;
+    }
+    .card p, .card li {
+      font-size: 12.2px;
+      line-height: 1.52;
+      color: var(--muted);
+      margin: 0 0 6px;
+    }
+    .card ul { margin: 0; padding-left: 18px; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 11.8px;
+    }
+    th {
+      background: #f1f5f3;
+      color: var(--pine);
+      text-align: left;
+      padding: 7px 10px;
+      font-weight: 800;
+      border-bottom: 1.5px solid #cbd5cf;
+    }
+    td {
+      padding: 6.5px 10px;
+      border-bottom: 1px solid #ece8e0;
+      color: #26312b;
+      vertical-align: top;
+    }
+    tr:last-child td { border-bottom: none; }
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 10.5px;
+      font-weight: 800;
+    }
+    .b-ok { background: #dcfce7; color: #166534; }
+    .b-warn { background: #fef3c7; color: #92400e; }
+    .b-no { background: #fee2e2; color: #991b1b; }
+    .foot {
+      background: #f3efe8;
+      border-top: 1px solid var(--border);
+      padding: 10px 26px;
+      font-size: 11.3px;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <header class="banner">
+      <div>
+        <div class="eyebrow">RINGKASAN 1 HALAMAN · MINI PROJECT MENUJU FINAL PROJECT</div>
+        <h1>RONDA — Portal Administrasi RT Digital</h1>
+        <p>Studi Kasus: RT 14 RW 13 Kelurahan Sidotopo Wetan, Surabaya · Web Full-Stack Ramah Lansia &amp; Patuh UU PDP</p>
+      </div>
+      <div class="meta-box">
+        <div><b>Penyusun:</b> Michelle Evelyn Dyvani</div>
+        <div><b>Status Tahap:</b> Mini Project → Final Project</div>
+        <div><b>Wawancara Lapangan:</b> <u>[BELUM ADA]</u></div>
+      </div>
+    </header>
+
+    <main class="content">
+      <div class="honest-alert">
+        <b>Catatan Kejujuran Riset:</b> Seluruh rumusan masalah dan pain points pada tahap Mini Project ini disusun berdasarkan studi alur layanan administrasi RT (pencatatan manual &amp; grup WhatsApp) serta analisis desain. <b>Wawancara lapangan langsung dengan warga dan pengurus RT masih [BELUM ADA]</b> dan dijadwalkan untuk validasi pada tahap Final Project.
+      </div>
+
+      <div class="grid-2">
+        <section class="card">
+          <h2>1. Latar Belakang</h2>
+          <p>
+            Pengelolaan administrasi RT—seperti penagihan iuran bulanan, pembukuan kas, pengurusan surat pengantar, penyampaian aduan, serta publikasi kegiatan—umumnya masih dilakukan secara manual dan tersebar di grup WhatsApp. Akibatnya, warga kesulitan memantau status lunas iuran dan transparansi saldo kas, sementara pengurus RT terbebani pencatatan berulang dan permintaan surat secara tatap muka.
+          </p>
+          <p style="margin-bottom:0">
+            Proyek <b>RONDA</b> dirancang sebagai portal terpadu berbasis web untuk menjawab kendala tersebut dengan mengutamakan aksesibilitas lansia (≥ 60 tahun) serta perlindungan data pribadi mengacu pada prinsip UU PDP.
+          </p>
+        </section>
+
+        <section class="card">
+          <h2>2. Tujuan Mini Project</h2>
+          <ul>
+            <li>Menyelaraskan kerangka riset (<i>Research Organizer</i>), prioritas fitur, dan alur 2 peran (Warga &amp; Pengurus RT) sebelum masuk tahap Final Project.</li>
+            <li>Menyediakan fondasi aplikasi web <i>full-stack</i> (React + Express.js + TypeScript + SQLite <code>sql.js</code>) yang sudah lulus uji <i>baseline</i> API &amp; keamanan awal.</li>
+            <li>Menjamin privasi data sensitif (enkripsi AES-256-GCM untuk NIK/KK, tanpa tampilan NIK/KK di sisi warga, dan aduan anonim bebas identitas).</li>
+            <li>Menyiapkan daftar celah terbuka (termasuk wawancara lapangan <b>[BELUM ADA]</b>) agar dapat dilengkapi secara terukur pada Final Project.</li>
+          </ul>
+        </section>
+      </div>
+
+      <section class="card">
+        <h2>3. Ruang Lingkup MVP (7 Modul Inti Aktif · 2 Modul Fase 2)</h2>
+        <table>
+          <thead>
+            <tr><th style="width:20%">Modul MVP</th><th style="width:58%">Cakupan Fungsional Utama</th><th style="width:22%">Status Saat Ini</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><b>1. Auth &amp; Privasi</b></td><td>Portal masuk tunggal, daftar kode undangan hash + OTP 6 digit (maks. 5× salah), 2FA PIN+OTP Ketua RT, lupa kata sandi, ganti HP tatap muka.</td><td><span class="badge b-ok">Baseline Lulus ✓</span></td></tr>
+            <tr><td><b>2. Verifikasi &amp; Warga</b></td><td>Antrean pencocokan KK (COCOK/TIDAK_DITEMUKAN), setujui/tolak (+ alasan wajib), profil anggota keluarga (tanpa NIK/KK di warga), IAM.</td><td><span class="badge b-ok">Baseline Lulus ✓</span></td></tr>
+            <tr><td><b>3. Kas &amp; Iuran</b></td><td>Tagihan bulanan (✓ Lunas / Menunggu / Terlambat), bayar QRIS nominal pas, verifikasi RT (PIN), 7 kantong kas, &amp; transparansi arus kas 1 tahun.</td><td><span class="badge b-ok">Baseline Lulus ✓</span></td></tr>
+            <tr><td><b>4. Aduan &amp; Aspirasi</b></td><td>Laporan aduan anonim (+ foto magic bytes &amp; salin kode tiket), tindak lanjut pengurus (PJ, estimasi, foto akhir), serta papan aspirasi vote 1×.</td><td><span class="badge b-ok">Baseline Lulus ✓</span></td></tr>
+            <tr><td><b>5. Surat Resmi QR</b></td><td>Pengajuan surat warga, pemeriksaan &amp; penerbitan terkunci (PIN RT, nomor romawi unik), unduh PDF, dan verifikasi QR publik tanpa NIK/alamat.</td><td><span class="badge b-ok">Baseline Lulus ✓</span></td></tr>
+            <tr><td><b>6. Kegiatan &amp; Info</b></td><td>Pengumuman RT (+ tanda sudah baca &amp; share WA), agenda kegiatan, presensi QR/kode, notulensi/evaluasi, serta rekap kehadiran pribadi warga.</td><td><span class="badge b-ok">Baseline Lulus ✓</span></td></tr>
+            <tr><td><b>7. Audit &amp; Keamanan</b></td><td>Riwayat aktivitas berantai SHA-256 (<code>prev_hash → hash</code>), cek keaslian riwayat, <code>helmet</code>, <code>cors</code>, rate limit, dan isolasi Multi-RT.</td><td><span class="badge b-ok">Baseline Lulus ✓</span></td></tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section class="card">
+        <h2>4. Tautan &amp; Status Repositori Menuju Final Project</h2>
+        <table>
+          <thead>
+            <tr><th style="width:26%">Artefak / Komponen</th><th style="width:48%">Tautan / Lokasi</th><th style="width:26%">Status Verifikasi</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><b>Repositori GitHub</b></td><td><code>[ISI TAUTAN REPOSITORI GITHUB]</code> (lokal: <code>rt-digital/</code>)</td><td><span class="badge b-warn">Perlu Tautan [ISI]</span></td></tr>
+            <tr><td><b>Backend &amp; OpenAPI 3.0</b></td><td><code>server/index.ts</code> · <code>docs/openapi.yaml</code> (<code>/api/docs</code>) · Koleksi Postman</td><td><span class="badge b-ok">Aktif · npm test 6/6 ✓</span></td></tr>
+            <tr><td><b>Prototipe &amp; FigJam</b></td><td>FigJam Research Organizer (5 kolom) &amp; Prototipe Figma 4 Peran (56 frame)</td><td><span class="badge b-ok">Tersusun &amp; Selaras ✓</span></td></tr>
+            <tr><td><b>Wawancara Lapangan &amp; UAT</b></td><td>Validasi langsung bersama warga &amp; pengurus RT 14 RW 13 Sidotopo Wetan</td><td><span class="badge b-no">[BELUM ADA] · Jadwal FP</span></td></tr>
+          </tbody>
+        </table>
+      </section>
+    </main>
+
+    <footer class="foot">
+      <span>Mini Project RONDA · RT 14 RW 13 Sidotopo Wetan, Surabaya</span>
+      <span>Disiapkan jujur &amp; selaras menuju tahap Final Project (Sprint 4–Final)</span>
+    </footer>
+  </div>
+</body>
+</html>

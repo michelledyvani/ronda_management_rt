@@ -1,0 +1,42 @@
+================================================================================
+TEMPLATE LOGBOOK MINGGU 14 — CHECKPOINT TRAINER & CHECK POINT MENTOR PERSONAL
+(TANPA FAKTA TAMBAHAN — SELURUH KOLOM [ISI] DIISI DARI CATATAN MENTAH ASLI)
+================================================================================
+
+1. IDENTITAS SESI
+A. Sesi 1 — Checkpoint Trainer
+   - Nama Sesi        : Checkpoint Trainer
+   - Tanggal          : 7 Desember 2026
+   - Waktu & Media    : [ISI: Jam & Zoom/Meet/Tatap Muka]
+   - Nama Trainer     : [ISI: Nama Trainer]
+   - Proyek Dibahas   : [ISI: Nama Proyek, mis. RONDA]
+
+B. Sesi 2 — Check Point Mentor Personal
+   - Nama Sesi        : Check Point Mentor Personal
+   - Tanggal          : [ISI: Tanggal Sesi]
+   - Waktu & Media    : [ISI: Jam & Zoom/Meet/Tatap Muka]
+   - Nama Mentor      : [ISI: Nama Mentor Personal]
+   - Proyek Dibahas   : [ISI: Nama Proyek, mis. RONDA]
+
+--------------------------------------------------------------------------------
+2. MASUKAN UTAMA (TEMPEL & RAPIKAN HANYA DARI CATATAN MENTAH)
+--------------------------------------------------------------------------------
+A. Masukan Utama — Checkpoint Trainer (7 Desember 2026)
+   1. [ISI: Poin masukan Trainer #1 sesuai catatan mentah]
+   2. [ISI: Poin masukan Trainer #2 sesuai catatan mentah]
+   3. [ISI: Poin masukan Trainer #3 sesuai catatan mentah]
+
+B. Masukan Utama — Check Point Mentor Personal
+   1. [ISI: Poin masukan Mentor Personal #1 sesuai catatan mentah]
+   2. [ISI: Poin masukan Mentor Personal #2 sesuai catatan mentah]
+   3. [ISI: Poin masukan Mentor Personal #3 sesuai catatan mentah]
+
+--------------------------------------------------------------------------------
+3. DAFTAR PERBAIKAN PRIORITAS MENUJU MINGGU 15
+--------------------------------------------------------------------------------
+No | Sumber Sesi         | Item Perbaikan Prioritas              | Prioritas | Target M15 | Status
+1  | Checkpoint Trainer  | [ISI: Tindak lanjut masukan Trainer 1]| [Tinggi]  | [ISI_TGL]  | Belum
+2  | Checkpoint Trainer  | [ISI: Tindak lanjut masukan Trainer 2]| [Sedang]  | [ISI_TGL]  | Belum
+3  | Mentor Personal     | [ISI: Tindak lanjut masukan Mentor 1] | [Tinggi]  | [ISI_TGL]  | Belum
+4  | Mentor Personal     | [ISI: Tindak lanjut masukan Mentor 2] | [Sedang]  | [ISI_TGL]  | Belum
+================================================================================

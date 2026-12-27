@@ -1,0 +1,42 @@
+================================================================================
+RINGKASAN EVALUASI SPRINT 3 PEKAN 2 — PROYEK RONDA (RT 14 RW 13 SIDOTOPO WETAN)
+================================================================================
+
+1. EVALUASI REVIEW REST API, OPENAPI 3.0 (/api/docs) & KOLEKSI POSTMAN
+- Keuangan & Iuran (/api/dues):
+  * Tagihan bulanan (PAID/WAITING/UNPAID), unggah bukti bayar (magic bytes <= 2 MB),
+    verifikasi RT pakai PIN, 7 kantong kas, buku mutasi masuk-keluar, & transparansi 1 tahun.
+- Layanan Surat & Aduan (/api/services):
+  * Aduan warga + mode anonim bersih dari identitas/WA, aspirasi vote 1x,
+    pengajuan & penerbitan surat resmi terkunci + QR verifikasi publik tanpa NIK/alamat.
+- Kegiatan & Presensi (/api/events):
+  * Daftar kegiatan (Akan Datang & Riwayat), konfirmasi hadir, presensi QR/kode,
+    notulensi/evaluasi, rekap kehadiran warga, & pengumuman RT (+ tanda sudah baca).
+- Admin & Audit (/api/admin):
+  * Riwayat aktivitas (audit_logs) dengan rantai hash SHA-256 (prev_hash -> hash),
+    cek keaslian riwayat, kontrol akses IAM, & pengaturan keamanan.
+- Dokumentasi OpenAPI 3.0 & Koleksi Postman:
+  * Tersedia di docs/openapi.yaml (disajikan live di /api/openapi.yaml & /api/docs)
+    serta koleksi postman/collections/rt-digital.postman_collection.json (4 grup request).
+
+2. CATATAN UJI BASELINE npm test (6/6 SUITE LULUS)
+- 6 Suite Terverifikasi (tests/run-all.mjs):
+  1) tests/verify-invite-flow.mjs
+  2) tests/verify-unified-login.mjs
+  3) tests/verify-warga-dashboard.mjs
+  4) tests/verify-layanan-surat.mjs
+  5) tests/verify-ketua-platform.mjs
+  6) tests/verify-security.mjs
+- Catatan Batas Cakupan:
+  Eksekusi npm test (6/6 lulus) pada Sprint 3 Pekan 2 (Minggu 8) berfungsi sebagai
+  UJI BASELINE API & DATABASE AWAL agar kontrak backend stabil sebelum integrasi
+  frontend React di Sprint 4 — BUKAN pengganti uji regresi penuh di Minggu 14 (M14)
+  maupun uji rilis final / UAT produksi di Minggu 15 (M15).
+
+3. SPRINT 3 RETROSPECTIVE (MENUJU SPRINT 4 — FRONTEND SPA REACT)
+- START: Mulai integrasi Frontend SPA React + TypeScript memakai kontrak OpenAPI /api/docs
+  dan koleksi Postman sebagai acuan tunggal respons JSON & status error.
+- STOP: Hentikan perubahan nama field JSON secara sepihak tanpa memperbarui docs/openapi.yaml
+  dan hentikan penggunaan data dummy statis pada halaman yang sudah punya API live.
+- CONTINUE: Pertahankan eksekusi npm test setiap selesai ubah backend, aturan additive migration
+  pada sql.js, serta kepatuhan privasi UU PDP (tanpa NIK/KK di endpoint warga).

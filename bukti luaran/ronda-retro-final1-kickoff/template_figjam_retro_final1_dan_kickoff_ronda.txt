@@ -1,0 +1,74 @@
+================================================================================
+TEMPLATE SIAP ISI — PAPAN FIGJAM "RETRO FINAL 1" & KICK-OFF FINAL PROJECT RONDA
+Proyek: RONDA — Portal Administrasi RT 14 RW 13 Kel. Sidotopo Wetan, Surabaya
+Acuan Kerja: Sprint 5 (Keamanan & SIE) · Sprint 6 (Testing & A11y) · Sprint 7 (Rilis)
+================================================================================
+
+--------------------------------------------------------------------------------
+BAGIAN 1: PEMBAGIAN PERAN TIM LINTAS FUNGSI (FINAL PROJECT RONDA)
+--------------------------------------------------------------------------------
+1. UI/UX Designer (Label Trello: Ungu - UI/UX)
+   - PIC: [ISI NAMA]
+   - Fokus: Finalisasi Design Handoff Figma (1440px & 390px), paket prompt 00-10,
+     skenario uji Maze, konsistensi Civic Clarity Light Mode & Mode Teks Besar 18.5px.
+2. Frontend Engineer (Label Trello: Biru - Frontend)
+   - PIC: [ISI NAMA]
+   - Fokus: Penyempurnaan React 19 SPA (23 rute lazy), optimasi lazy-load grafik Kas,
+     pemecahan sub-komponen Layanan/Kegiatan, & responsivitas HP 390px / laptop 1440px.
+3. Backend & Database Engineer (Label Trello: Hijau - Backend/DB)
+   - PIC: [ISI NAMA]
+   - Fokus: Stabilitas REST API Express + TypeScript + SQLite (sql.js), integrasi SIE
+     (drilldown + what-if Streamlit), konfigurasi produksi (RESEND_API_KEY, bcrypt 12).
+4. QA & Security Specialist (Label Trello: Merah - QA/Security)
+   - PIC: [ISI NAMA]
+   - Fokus: Verifikasi kontrol 3A, verify-security.mjs (20/20), uji E2E Playwright,
+     audit Lighthouse/WAVE/axe, OWASP ZAP lokal, serta checklist kesiapan rilis.
+
+--------------------------------------------------------------------------------
+BAGIAN 2: REFLEKSI "RETRO FINAL 1" (TEMPLATE SIAP ISI DI FIGJAM)
+--------------------------------------------------------------------------------
+A. WHAT WENT WELL (Yang Sudah Berjalan Baik)
+  - Fondasi backend Express + SQLite & 23 rute React 19 SPA sudah terhubung live
+    dengan verifikasi tsc 0 error, vite build 2.098 modul, & verify-security 20/20.
+  - Design System Civic Clarity Light Mode + Mode Teks Besar 18.5px konsisten.
+  - Revisi UX Kegiatan, Kantong Kas, Riwayat Aktivitas, & aduan anonim terintegrasi.
+  - [ISI TAMBAHAN ANGGOTA TIM 1]: ______________________________________________
+
+B. WHAT NEEDS IMPROVEMENT (Yang Masih Perlu Diperbaiki)
+  - Chunk halaman Kas (456 kB) masih besar karena memuat Recharts tanpa lazy sub-tab.
+  - Wawancara validasi lapangan langsung & skor Maze pengguna nyata masih [BELUM ADA].
+  - Konfigurasi email OTP produksi (RESEND_API_KEY) masih [BELUM ADA] & bcrypt cost
+    masih 10 (target standar 12).
+  - [ISI TAMBAHAN ANGGOTA TIM 2]: ______________________________________________
+
+C. ACTION ITEMS (Rencana Tindak Lanjut Konkret Sprint 5-7)
+  1. [Frontend] Pecah sub-tab Grafik Analisis di Kas.tsx dengan React.lazy (Sprint 5).
+  2. [Backend]  Integrasikan penuh SIE (drilldown + Streamlit what-if) & naikkan cost bcrypt ke 12 (Sprint 5).
+  3. [QA/Sec]   Jalankan uji regresi M14: Playwright E2E, Lighthouse, WAVE, npm audit (Sprint 6).
+  4. [UI/UX]    Jadwalkan uji kegunaan Maze/lapangan warga RT 14 RW 13 & lengkapi [BELUM ADA] (Sprint 6-7).
+  5. [PIC: ___] [ISI TINDAK LANJUT TAMBAHAN TIM]: ______________________________
+
+--------------------------------------------------------------------------------
+BAGIAN 3: PROBLEM STATEMENT & RESEARCH ORGANIZER AKHIR RONDA (ACUAN SPRINT 5-7)
+--------------------------------------------------------------------------------
+Problem Statement Akhir (Warga & Ketua RT 14 RW 13 Sidotopo Wetan, Surabaya):
+  Warga RT 14 RW 13 (termasuk kelompok lansia >= 60 tahun) dan Ketua RT menghadapi
+  keterbatasan pencatatan manual serta grup WhatsApp yang tidak terstruktur saat
+  membayar iuran, memantau saldo kas, menyampaikan aduan sensitif, mengurus surat
+  pengantar, dan merekap kehadiran kegiatan. Dibutuhkan portal administrasi RT
+  berbasis web yang transparan, aman secara 3A & enkripsi PII, ramah lansia (teks
+  besar & bahasa Indonesia lugas), serta dilengkapi ringkasan kinerja eksekutif (SIE)
+  untuk mempercepat pengambilan keputusan pengurus RT.
+
+Ringkasan Research Organizer (5 Kolom Acuan Sprint 5-7):
+1. Latar Belakang : Administrasi RT masih tersebar di buku tulis & chat WA; rawan
+                    selisih kas, lambatnya surat, & warga enggan melapor masalah sensitif.
+2. Target Pengguna: Warga RT 14 RW 13 (dewasa muda s.d. lansia >= 60 th) & Ketua RT.
+                    *Catatan jujur: wawancara observasi lapangan langsung masih [BELUM ADA].*
+3. Pain Points    : Sulit cek riwayat lunas iuran, transparansi kas kurang rinci, takut
+                    identitas bocor saat melapor, teks aplikasi terlalu kecil bagi lansia.
+4. Solusi & MVP   : 1 portal (/masuk), iuran & kantong kas berantai hash, aduan anonim,
+                    surat QR publik, kegiatan + QR presensi, Mode Teks Besar 18.5px, & SIE.
+5. Target Sprint  : Sprint 5 (Keamanan 3A + SIE), Sprint 6 (Testing E2E/A11y/Perf),
+   5 - 7            Sprint 7 (Deploy produksi Railway/Vercel, UAT, & laporan akhir).
+================================================================================

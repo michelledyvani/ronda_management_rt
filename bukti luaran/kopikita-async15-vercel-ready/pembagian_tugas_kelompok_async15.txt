@@ -1,0 +1,23 @@
+================================================================================
+PEMBAGIAN TUGAS KELOMPOK ASYNC 15 & CHECKLIST PRA-DEPLOY VERCEL (ASYNC 17)
+Tema Proyek: Website Kedai Kopi Responsif — KopiKita
+================================================================================
+
+1. PEMBAGIAN MODUL ANTAR ANGGOTA KELOMPOK (CONTOH 3 ANGGOTA)
+- Anggota 1 (Layout & Halaman 1):
+  * Navbar.jsx (navigasi desktop + menu hamburger mobile), Footer.jsx, App.jsx,
+    dan HomePage.jsx (Beranda & Profil Kedai).
+- Anggota 2 (Katalog & Status Feedback):
+  * menuData.js, MenuCard.jsx, StatusFeedback.jsx (LoadingState & ErrorState),
+    serta CatalogPage.jsx (filter kategori, pencarian, & simulasi loading/error).
+- Anggota 3 (Pemesanan & Persiapan Deploy Vercel):
+  * OrderPage.jsx (form pemesanan + estimasi diskon + kontak), index.css responsif
+    (breakpoint 860px & 640px), vercel.json, dan README.md panduan deploy Async 17.
+
+2. CHECKLIST PRA-DEPLOY VERCEL (MENUJU ASYNC 17)
+[✓] npm run build menghasilkan folder dist/ tanpa error (teruji live).
+[✓] vercel.json sudah menyertakan rewrite SPA ke /index.html.
+[✓] Navigasi 3 halaman (/, /katalog, /pesan) berfungsi di desktop 1440px & mobile 390px.
+[✓] Pesan Loading (LoadingState) & Error (ErrorState + tombol Coba Lagi) teruji.
+[✓] .gitignore mengecualikan node_modules/, dist/, dan .env sebelum git push.
+================================================================================
