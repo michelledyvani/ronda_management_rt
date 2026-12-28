@@ -1,12 +1,11 @@
 """
 Prediksi Kas & Iuran RT Digital (RONDA) — Khusus Iframe Prediksi
-Tema: Hijau & Merah Bata | Tanpa Sidebar | Bahasa Non-Teknis
+Tema: Hijau & Merah Bata | Tanpa Sidebar | Bahasa Non-Teknis | Excel (rt.xlsx)
 """
 
 from __future__ import annotations
 
 import os
-import sqlite3
 import tempfile
 from pathlib import Path
 from typing import Optional
@@ -130,15 +129,15 @@ def kpi_html(label: str, value: str, sub: str = "", tone: str = "") -> str:
     )
 
 
-def find_db_path() -> Optional[Path]:
-    env_path = os.getenv("RT_DB_PATH")
+def find_excel_path() -> Optional[Path]:
+    env_path = os.getenv("RT_EXCEL_PATH")
     if env_path and Path(env_path).exists():
         return Path(env_path).resolve()
     for p in [
-        Path("data/rt.db"),
-        Path(__file__).parent / "data" / "rt.db",
-        Path("rt.db"),
-        Path(__file__).parent / "rt.db",
+        Path("data/rt.xlsx"),
+        Path(__file__).parent / "data" / "rt.xlsx",
+        Path("rt.xlsx"),
+        Path(__file__).parent / "rt.xlsx",
     ]:
         if p.exists():
             return p.resolve()
@@ -146,47 +145,45 @@ def find_db_path() -> Optional[Path]:
 
 
 @st.cache_data(ttl=30, show_spinner=False)
-def load_baseline_tables(db_path: str, mtime: float) -> dict[str, pd.DataFrame]:
+def load_baseline_tables(excel_path: str, mtime: float) -> dict[str, pd.DataFrame]:
     del mtime
-    conn = sqlite3.connect(f"file:{db_path}?mode=ro", uri=True)
-    queries = {
-        "rt_profile": "SELECT rt, rw, kelurahan, kota, emergency_target FROM rt_profile",
-        "families": "SELECT id FROM families",
-        "dues_campaigns": "SELECT per_kk_amount FROM dues_campaigns",
-        "invoices": "SELECT amount, status FROM invoices",
-        "cash_ledger": "SELECT type, amount, occurred_on, created_at FROM cash_ledger",
-    }
+    sheet_names = [
+        "rt_profile",
+        "families",
+        "dues_campaigns",
+        "invoices",
+        "cash_ledger",
+    ]
     out: dict[str, pd.DataFrame] = {}
-    try:
-        for k, sql in queries.items():
-            try:
-                out[k] = pd.read_sql_query(sql, conn)
-            except Exception:
+    with pd.ExcelFile(excel_path, engine="openpyxl") as xls:
+        available = set(xls.sheet_names)
+        for k in sheet_names:
+            if k in available:
+                out[k] = pd.read_excel(xls, sheet_name=k)
+            else:
                 out[k] = pd.DataFrame()
-    finally:
-        conn.close()
     return out
 
 
 # Baris expander tipis di paling atas (tanpa sidebar)
-with st.expander("Ganti dataset rt.db untuk sesi ini", expanded=False):
+with st.expander("Ganti dataset Excel untuk sesi ini", expanded=False):
     uploaded = st.file_uploader(
-        "Unggah file rt.db terbaru (opsional — jika kosong otomatis membaca data/rt.db)",
-        type=["db", "sqlite", "sqlite3"],
+        "Unggah file Excel terbaru (opsional — jika kosong otomatis membaca rt.xlsx)",
+        type=["xlsx"],
         label_visibility="collapsed",
     )
 
-db_path = find_db_path()
+excel_path = find_excel_path()
 if uploaded is not None:
-    tmp_path = Path(tempfile.gettempdir()) / "ronda_prediksi_uploaded.db"
+    tmp_path = Path(tempfile.gettempdir()) / "ronda_prediksi_uploaded.xlsx"
     tmp_path.write_bytes(uploaded.getvalue())
-    db_path = tmp_path
+    excel_path = tmp_path
 
-if not db_path:
-    st.warning("File `data/rt.db` belum ditemukan. Klik **Ganti dataset rt.db untuk sesi ini** di atas untuk mengunggah file database.")
+if not excel_path:
+    st.warning("File `rt.xlsx` belum ditemukan. Klik **Ganti dataset Excel untuk sesi ini** di atas untuk mengunggah file Excel.")
     st.stop()
 
-data = load_baseline_tables(str(db_path), db_path.stat().st_mtime)
+data = load_baseline_tables(str(excel_path), excel_path.stat().st_mtime)
 rt_prof = data["rt_profile"]
 ledger = data["cash_ledger"].copy()
 families = data["families"]
