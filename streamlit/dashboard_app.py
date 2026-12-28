@@ -314,4 +314,8 @@ if not rt_prof.empty:
 if not ledger.empty:
     ledger["dt"] = safe_datetime(ledger, "occurred_on")
     if ledger["dt"].isna().all():
-        ledger["dt
+        ledger["dt"] = safe_datetime(ledger, "created_at")
+    ledger["amount"] = pd.to_numeric(ledger["amount"], errors="coerce").fillna(0)
+    ledger["is_in"] = is_income_type(ledger["type"])
+    ledger["signed_amount"] = ledger["amount"].where(ledger["is_in"], -ledger["amount"])
+    ledger["pos"] = ledger["pos"].fillna("Lainnya").replace("", "Lainnya")
