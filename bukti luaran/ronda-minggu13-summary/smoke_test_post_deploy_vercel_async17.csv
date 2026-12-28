@@ -1,9 +1,0 @@
-No,Aspek Uji (Post-Deployment Check / Smoke Test),Langkah Pengujian di URL Live Vercel,Ekspektasi Hasil,Status ([Lulus/Gagal]),Catatan / Bukti SS
-1,Akses URL Publik & HTTPS,Buka [ISI_URL_VERCEL] di browser mode Incognito,Halaman Beranda (/) tampil cepat dengan ikon gembok HTTPS (HTTP 200),[BELUM_DIUJI],[ISI_CATATAN]
-2,Navigasi 3 Halaman Utama,Klik menu Beranda (/) -> Katalog (/katalog) -> Pesan (/pesan),Semua halaman terbuka mulus tanpa reload penuh dan menu aktif berubah tepat,[BELUM_DIUJI],[ISI_CATATAN]
-3,Uji SPA Refresh (F5) vercel.json,Saat berada di /katalog dan /pesan lalu tekan F5 (reload),Halaman tetap HTTP 200 OK (tidak muncul 404 NOT_FOUND dari Vercel),[BELUM_DIUJI],[ISI_CATATAN]
-4,Uji State Loading & Error,Klik tombol 'Muat Ulang' & 'Uji Error' pada /katalog lalu klik 'Coba Lagi',Spinner LoadingState & kotak ErrorState tampil lalu pulih kembali saat Coba Lagi,[BELUM_DIUJI],[ISI_CATATAN]
-5,Uji Form Pemesanan & Diskon,Isi nama kosong (cek error) lalu pesan >= Rp50.000 pada /pesan,Error validasi muncul saat kosong; diskon 10% terhitung otomatis saat >= Rp50.000,[BELUM_DIUJI],[ISI_CATATAN]
-6,Responsivitas 390 px & 1440 px,Periksa tampilan di HP nyata / DevTools 390x844 px & Desktop 1440x900 px,Menu hamburger aktif di <=640 px; grid kartu rapi tanpa horizontal overflow,[BELUM_DIUJI],[ISI_CATATAN]
-7,Console & Network Clean,Buka DevTools Console & Network sambil berpindah 3 halaman,0 error merah di Console; 0 aset/CSS/JS yang gagal (404/500) di tab Network,[BELUM_DIUJI],[ISI_CATATAN]
-8,Keamanan & Zero Secret,Cek tab Sources/Environment di DevTools & repositori GitHub,Tidak ada API key/secret privat bocor ke bundle klien maupun riwayat Git,[BELUM_DIUJI],[ISI_CATATAN]

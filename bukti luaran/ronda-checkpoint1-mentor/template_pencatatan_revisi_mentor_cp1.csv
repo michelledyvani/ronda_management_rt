@@ -1,7 +1,0 @@
-No,Tanggal Sesi,Poin Presentasi / Modul,Masukan & Catatan Revisi Mentor,Prioritas,PIC,Target Sprint,Status Tindak Lanjut
-1,"[ISI_TANGGAL]","Poin 1: Masalah & Target Pengguna","[ISI: Catatan mentor terkait ruang lingkup RT 14 / rencana wawancara lapangan]","[Kritis/Tinggi/Sedang]","[ISI_PIC]","Sprint 5/6","Belum"
-2,"[ISI_TANGGAL]","Poin 2: Design System Civic Clarity","[ISI: Catatan mentor terkait kontras, Mode Teks Besar 18.5px, atau komponen Figma]","[Kritis/Tinggi/Sedang]","[ISI_PIC]","Sprint 5","Belum"
-3,"[ISI_TANGGAL]","Poin 3: Arsitektur SQLite & 8 Router","[ISI: Catatan mentor terkait skema tabel, keamanan 3A, bcrypt 12, atau RESEND_API_KEY]","[Kritis/Tinggi/Sedang]","[ISI_PIC]","Sprint 5","Belum"
-4,"[ISI_TANGGAL]","Poin 4: Progres Frontend React 19 SPA","[ISI: Catatan mentor terkait alur Warga/Ketua, responsivitas 390/1440px, atau optimasi Kas.js]","[Kritis/Tinggi/Sedang]","[ISI_PIC]","Sprint 5/6","Belum"
-5,"[ISI_TANGGAL]","Poin 5: Rencana Sprint 5-7 & Kendala","[ISI: Catatan mentor terkait prioritas testing M14, integrasi SIE Streamlit, atau jadwal rilis]","[Kritis/Tinggi/Sedang]","[ISI_PIC]","Sprint 5-7","Belum"
-6,"[ISI_TANGGAL]","[ISI_MODUL_TAMBAHAN]","[ISI: Masukan tambahan di luar 5 poin utama]","[Kritis/Tinggi/Sedang]","[ISI_PIC]","[ISI_SPRINT]","Belum"
