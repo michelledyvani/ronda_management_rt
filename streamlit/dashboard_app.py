@@ -227,19 +227,69 @@ def safe_datetime(df: pd.DataFrame, col: str) -> pd.Series:
 # -----------------------------------------------------------------------------
 # Sumber Database (Auto-deteksi data/rt.db + Opsi Upload di Atas)
 # -----------------------------------------------------------------------------
-def find_db_path() -> Optional[Path]:
-    env_path = os.getenv("RT_DB_PATH")
+def find_excel_path() -> Optional[Path]:
+    env_path = os.getenv("RT_EXCEL_PATH")
     if env_path and Path(env_path).exists():
         return Path(env_path).resolve()
     for p in [
-        Path("data/rt.db"),
-        Path(__file__).parent / "data" / "rt.db",
-        Path("rt.db"),
-        Path(__file__).parent / "rt.db",
+        Path("data/rt.xlsx"),
+        Path(__file__).parent / "data" / "rt.xlsx",
+        Path("rt.xlsx"),
+        Path(__file__).parent / "rt.xlsx",
     ]:
         if p.exists():
             return p.resolve()
     return None
+
+
+@st.cache_data(ttl=30, show_spinner=False)
+def load_tables(excel_path: str, mtime: float) -> dict[str, pd.DataFrame]:
+    del mtime
+    sheet_names = [
+        "rt_profile",
+        "cash_accounts",
+        "families",
+        "dues_campaigns",
+        "invoices",
+        "payments",
+        "cash_ledger",
+        "reports",
+        "aspirations",
+        "events",
+        "event_rsvps",
+        "event_checkins",
+        "announcements",
+    ]
+    data: dict[str, pd.DataFrame] = {}
+    with pd.ExcelFile(excel_path, engine="openpyxl") as xls:
+        available = set(xls.sheet_names)
+        for name in sheet_names:
+            if name in available:
+                data[name] = pd.read_excel(xls, sheet_name=name)
+            else:
+                data[name] = pd.DataFrame()
+    return data
+
+
+# Baris expander tipis di paling atas
+with st.expander("Ganti dataset Excel untuk sesi ini", expanded=False):
+    uploaded = st.file_uploader(
+        "Unggah file Excel terbaru (opsional — jika kosong otomatis membaca rt.xlsx)",
+        type=["xlsx"],
+        label_visibility="collapsed",
+    )
+
+excel_path = find_excel_path()
+if uploaded is not None:
+    tmp_path = Path(tempfile.gettempdir()) / "ronda_dashboard_uploaded.xlsx"
+    tmp_path.write_bytes(uploaded.getvalue())
+    excel_path = tmp_path
+
+if not excel_path:
+    st.warning("File `rt.xlsx` belum ditemukan. Klik **Ganti dataset Excel untuk sesi ini** di atas untuk mengunggah file Excel.")
+    st.stop()
+
+data = load_tables(str(excel_path), excel_path.stat().st_mtime)
 
 
 @st.cache_data(ttl=30, show_spinner=False)
